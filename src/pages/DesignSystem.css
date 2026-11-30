@@ -2088,12 +2088,14 @@
   }
 
   .ds-visual-slot-1416--feature-grid {
+    display: block;
     aspect-ratio: auto;
     height: auto;
     overflow-x: auto;
-    justify-content: flex-start;
     -webkit-overflow-scrolling: touch;
     border-radius: 0;
+    padding: 0;
+    text-align: left;
   }
 
   .ds-visual-slot-1416--feature-grid .ds-visual-1416-img {
