@@ -330,24 +330,64 @@
 
   .how-we-work-grid {
     grid-template-columns: 1fr;
-    row-gap: 50px;
+    row-gap: 28px;
   }
 
   .how-we-work-step-wrapper {
     grid-column: 1 !important;
     grid-row: auto !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .how-we-work-step-wrapper:not(:last-child)::after {
+    content: '↓';
+    display: block;
+    margin-top: 24px;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .how-we-work-section.is-dark .how-we-work-step-wrapper:not(:last-child)::after {
+    color: rgba(241, 241, 241, 0.55);
   }
 
   .how-we-work-3d-wrap {
-    display: none;
+    display: flex !important;
+    transform: translate(-50%, 6%) scale(0.68) !important;
+    transform-origin: center bottom;
+    opacity: 0.55;
   }
 
+  .how-we-work-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .how-we-work-card,
+  .left-card,
   .right-card {
-    align-items: flex-start;
-    text-align: left;
+    width: 100%;
+    align-items: center;
+    text-align: center;
   }
 
-  .right-card .step-content {
-    align-items: flex-start;
+  .step-header {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .left-card .step-content,
+  .right-card .step-content,
+  .step-content {
+    align-items: center;
+    text-align: center;
+  }
+
+  .step-description {
+    text-align: center;
   }
 }

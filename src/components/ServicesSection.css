@@ -179,7 +179,7 @@
 
 @media (max-width: 768px) {
   .services-section {
-    padding: 60px 0 40px;
+    padding: 36px 0 32px;
   }
 
   .services-container {
@@ -187,7 +187,7 @@
   }
 
   .services-header {
-    margin-bottom: 40px;
+    margin-bottom: 16px;
   }
 
   .service-row-inner {
@@ -208,14 +208,207 @@
   }
 }
 
-/* ===== VIEW IN FIGMA BUTTON ===== */
+/* ===== FEATURED HRMS SHOWCASE CARD ===== */
+.service-row-featured {
+  padding: 48px 0 56px;
+}
+
+.service-showcase-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.service-showcase-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.service-showcase-title {
+  font-family: var(--font);
+  font-size: clamp(32px, 3.6vw, 52px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #171717;
+  margin: 0;
+}
+
+.service-showcase-tagline {
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  margin: 0;
+  text-align: right;
+  max-width: 320px;
+}
+
+.service-showcase-stage {
+  position: relative;
+  width: 100%;
+  padding: 52px 72px 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 55% 65% at 58% 92%, rgba(98, 196, 232, 0.72) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 55% at 15% 22%, rgba(214, 222, 228, 0.65) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 88% 20%, rgba(26, 52, 66, 0.85) 0%, transparent 65%),
+    linear-gradient(135deg, #8699a5 0%, #203948 48%, #3c5462 100%);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+}
+
+.service-showcase-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 0);
+  background-size: 3px 3px;
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.service-showcase-screen-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-height: 560px;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 24px 60px rgba(10, 20, 28, 0.28);
+  background: #FFFFFF;
+}
+
+.service-showcase-screen {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.service-showcase-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 150px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(195, 218, 230, 0.45) 55%,
+    rgba(96, 152, 178, 0.85) 100%
+  );
+  pointer-events: none;
+}
+
+.service-showcase-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 2px;
+}
+
+.service-showcase-category,
+.service-showcase-view {
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #171717;
+}
+
+.service-showcase-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.service-view-mobile {
+  display: none;
+}
+
+.service-showcase-card:hover .service-showcase-view {
+  transform: translateX(3px);
+}
+
+@media (max-width: 768px) {
+  .service-view-desktop {
+    display: none;
+  }
+
+  .service-view-mobile {
+    display: inline;
+  }
+
+  .service-actions {
+    justify-content: center;
+  }
+
+  .service-tags {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+
+  .service-tag {
+    text-align: center;
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 10px;
+  }
+
+  .service-row-featured {
+    padding: 20px 0 32px;
+  }
+
+  .service-showcase-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .service-showcase-tagline {
+    text-align: left;
+    max-width: 100%;
+  }
+
+  .service-showcase-stage {
+    padding: 24px 20px 0;
+  }
+
+  .service-showcase-screen-wrap {
+    max-height: 320px;
+  }
+
+  .service-showcase-fade {
+    height: 80px;
+  }
+}
+
+/* ===== VIEW IN FIGMA & CASE STUDY BUTTONS ===== */
+.service-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
 .service-figma-btn {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   height: 39px;
-  margin-top: 20px;
   padding: 4px 4px 4px 22px;
   background: linear-gradient(180deg, #404040 0%, #171717 100%);
   border-radius: 12px;
@@ -227,6 +420,35 @@
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease;
   cursor: pointer;
   border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.service-case-study-btn {
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow:
+    0px 10px 18px -6px rgba(0, 0, 0, 0.12),
+    0px 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.service-case-study-btn:hover {
+  background: #F8F8F8;
+  box-shadow:
+    0px 16px 24px -6px rgba(0, 0, 0, 0.16),
+    0px 4px 8px rgba(0, 0, 0, 0.08);
+}
+
+.service-case-study-btn .figma-btn-text {
+  color: #171717;
+}
+
+.service-case-study-btn .figma-btn-icon {
+  background: #171717;
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+.service-case-study-btn:hover .figma-btn-icon {
+  transform: translate(1px, -1px);
 }
 
 .service-figma-btn:hover {

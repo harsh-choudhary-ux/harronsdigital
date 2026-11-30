@@ -6,7 +6,7 @@ import './FAQ.css'
 const faqs = [
   {
     q: 'Why choose Harron over hiring a full-time senior designer?',
-    a: 'A seasoned senior designer commands $130,000+ plus equity and benefits—and you may not always have a 40-hour pipeline every single week. With Harron, you get direct, senior-level output with zero overhead, faster velocity, and total flexibility.',
+    a: 'A seasoned senior designer commands $130,000+ plus equity and benefits, and you may not always have a 40-hour pipeline every single week. With Harron, you get direct, senior-level output with zero overhead, faster velocity, and total flexibility.',
   },
   {
     q: 'How fast will my website be designed and launched?',
@@ -22,7 +22,7 @@ const faqs = [
   },
   {
     q: 'How do we collaborate and communicate during the build?',
-    a: 'We set up a private Slack Connect channel for real-time questions, paired with asynchronous Loom video walkthroughs for milestone reviews. No endless, unproductive meetings—just relentless progress.',
+    a: 'We set up a private Slack Connect channel for real-time questions, paired with asynchronous Loom video walkthroughs for milestone reviews. No endless, unproductive meetings, just relentless progress.',
   },
 ]
 

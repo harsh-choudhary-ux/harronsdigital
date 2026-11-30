@@ -294,6 +294,35 @@
   .cro-phones-panel {
     grid-column: 1;
     grid-row: auto;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+
+  .cro-phones-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 16px;
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 20px 16px;
+    box-sizing: border-box;
+  }
+
+  .cro-img-wrap {
+    flex: 0 0 88vw;
+    scroll-snap-align: center;
+  }
+
+  .cro-plain-img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    border-radius: 16px;
   }
 
   .cro-methods-panel {

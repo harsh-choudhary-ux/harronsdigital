@@ -1,0 +1,167 @@
+.dino-page {
+  min-height: 100vh;
+  background: var(--bg-light);
+  display: flex;
+  flex-direction: column;
+  padding: 0 40px 80px;
+}
+
+/* ── Back link ── */
+.dino-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 32px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--transition);
+  width: fit-content;
+}
+.dino-back-link:hover {
+  color: var(--text-primary);
+}
+.dino-back-link svg {
+  transition: transform var(--transition);
+}
+.dino-back-link:hover svg {
+  transform: translateX(-3px);
+}
+
+/* ── Inner layout ── */
+.dino-page-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 60px;
+}
+
+/* ── Header ── */
+.dino-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.dino-title {
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin: 12px 0 20px;
+}
+
+.dino-subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.dino-subtitle kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: var(--font);
+  color: var(--text-primary);
+  line-height: 1.6;
+  user-select: none;
+}
+
+/* ── Game card ── */
+.dino-card {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow:
+    0 12px 32px -4px rgba(0, 0, 0, 0.08),
+    0 4px 12px -2px rgba(0, 0, 0, 0.04);
+}
+
+.dino-canvas {
+  width: 100%;
+  aspect-ratio: 600 / 150;
+  display: block;
+  outline: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  padding: 0;
+  box-sizing: border-box;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.dino-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border-light);
+  gap: 16px;
+}
+
+.dino-hint-text {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.dino-sound-btn {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.dino-sound-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+
+/* ── Footer note ── */
+.dino-footer-note {
+  margin-top: 32px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .dino-page {
+    padding: 0 20px 60px;
+  }
+
+  .dino-page-inner {
+    padding-top: 40px;
+  }
+
+  .dino-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .dino-canvas {
+    padding: 0;
+  }
+}
+

@@ -85,7 +85,12 @@ const Navbar = () => {
             </a>
           </div>
 
-          <button className="navbar-toggle" onClick={() => setMobileOpen(true)} aria-label="Toggle menu">
+          <button
+            className={`navbar-toggle${mobileOpen ? ' is-open' : ''}`}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+          >
             <span></span>
             <span></span>
             <span></span>
@@ -101,9 +106,6 @@ const Navbar = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
           >
-            <button className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close menu">
-              ×
-            </button>
             <a href="#hero" onClick={(e) => scrollToSection(e, 'hero')}>Home</a>
             <a href="#works" onClick={(e) => scrollToSection(e, 'works')}>Works</a>
             <a href="#how-we-work" onClick={(e) => scrollToSection(e, 'how-we-work')}>Process</a>

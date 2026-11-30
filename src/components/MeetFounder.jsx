@@ -1,4 +1,5 @@
 import ScrollReveal from './ScrollReveal'
+import { LINKEDIN_URL, INSTAGRAM_URL, GMAIL_MAILTO } from '../constants/contact'
 import './MeetFounder.css'
 
 const MeetFounder = () => {
@@ -19,7 +20,7 @@ const MeetFounder = () => {
                 <h2 className="founder-name">Hey, I'm Harsh Choudhary</h2>
                 <p className="founder-title">UI UX and Product Designer</p>
                 <p className="founder-bio">
-                  Over the past 3+ years, I've obsessed over the intersection where intuitive UI/UX design, product thinking, and high-velocity CRO mechanics meet. I founded Harron to eliminate bloated agency hierarchies—you collaborate directly with me, guaranteeing unmatched attention to microscopic details from the first wireframe to final deployment.
+                  Over the past 3+ years, I've obsessed over the intersection where intuitive UI/UX design, product thinking, and high-velocity CRO mechanics meet. I founded Harron to eliminate bloated agency hierarchies: you collaborate directly with me, guaranteeing unmatched attention to microscopic details from the first wireframe to final deployment.
                 </p>
 
                 {/* Experience list below detail text */}
@@ -66,7 +67,7 @@ const MeetFounder = () => {
                 </div>
 
                 <div className="founder-socials">
-                  <a href="https://instagram.com" target="_blank" rel="noreferrer" className="site-btn" aria-label="Instagram">
+                  <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="site-btn" aria-label="Instagram">
                     <span className="site-btn-text">Instagram</span>
                     <span className="site-btn-icon">
                       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -74,7 +75,7 @@ const MeetFounder = () => {
                       </svg>
                     </span>
                   </a>
-                  <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="site-btn" aria-label="LinkedIn">
+                  <a href={LINKEDIN_URL} target="_blank" rel="noreferrer" className="site-btn" aria-label="LinkedIn">
                     <span className="site-btn-text">LinkedIn</span>
                     <span className="site-btn-icon">
                       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -82,7 +83,7 @@ const MeetFounder = () => {
                       </svg>
                     </span>
                   </a>
-                  <a href="mailto:Harshchoudhary.ux@gmail.com" className="site-btn" aria-label="Gmail">
+                  <a href={GMAIL_MAILTO} className="site-btn" aria-label="Gmail">
                     <span className="site-btn-text">Gmail</span>
                     <span className="site-btn-icon">
                       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">

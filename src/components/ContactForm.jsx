@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ScrollReveal from './ScrollReveal'
+import { GMAIL_MAILTO } from '../constants/contact'
 import './ContactForm.css'
 
 const budgetOptions = [
@@ -104,7 +105,7 @@ const ContactForm = () => {
 
               <div className="contact-direct-card">
                 <span className="direct-label">Direct Inquiry</span>
-                <a href="mailto:Harshchoudhary.ux@gmail.com" className="direct-email-link">
+                <a href={GMAIL_MAILTO} className="direct-email-link">
                   Harshchoudhary.ux@gmail.com ↗
                 </a>
               </div>

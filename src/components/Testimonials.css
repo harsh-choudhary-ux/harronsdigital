@@ -367,11 +367,30 @@
 
 @media (max-width: 640px) {
   .testimonials-section {
-    padding: 60px 16px 80px;
+    padding: 60px 20px 80px;
   }
 
   .testimonials-header {
     margin-bottom: -24px;
+  }
+
+  .testimonials-metrics-card {
+    height: auto;
+    min-height: auto;
+    padding: 36px 24px;
+  }
+
+  .metrics-content {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+    width: 100%;
+  }
+
+  .metric-item {
+    align-items: center;
+    text-align: center;
   }
 
   .metric-num {

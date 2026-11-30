@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
 const SmoothScroll = ({ children }) => {
+  const { pathname } = useLocation()
+
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.8, // Slow, weighted, luxurious scroll duration
@@ -31,6 +34,13 @@ const SmoothScroll = ({ children }) => {
       delete window.lenis
     }
   }, [])
+
+  useEffect(() => {
+    if (window.lenis) {
+      window.lenis.scrollTo(0, { immediate: true })
+    }
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return children
 }

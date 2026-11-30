@@ -288,24 +288,72 @@
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .home-canvas.practice-section {
     min-height: auto;
-    padding: 60px 16px;
+    padding: 60px 20px;
   }
 
   .practice-map {
-    width: 32rem;
-    max-width: 100vw;
+    width: min(310px, 84vw);
+    aspect-ratio: 1;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .orbit {
+    inset: 16%;
   }
 
   .practice-map h1,
   .practice-map h2 {
-    font-size: 2rem;
+    font-size: 1.4rem;
+    left: 50%;
+    top: 50%;
   }
 
   .discipline {
-    font-size: 1.35rem;
+    font-size: 0.95rem;
+    width: 32%;
+  }
+
+  .interaction {
+    top: 34%;
+    left: 0%;
+  }
+
+  .interface {
+    top: 10%;
+    left: 58%;
+    right: auto;
+  }
+
+  .visual {
+    top: 64%;
+    left: 51%;
+    bottom: auto;
+    width: 32%;
+  }
+
+  .practice-list-row {
+    gap: 16px;
+    padding: 24px 0;
+  }
+
+  .practice-list-num {
+    width: 32px;
+  }
+
+  .practice-list-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .practice-list-sub {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    word-break: break-word;
   }
 
   .award-tab {

@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import ScrollReveal from './ScrollReveal'
 import './Corkboard.css'
 
 const Corkboard = () => {
+  const [hasScrolled, setHasScrolled] = useState(false)
+
   return (
     <section className="corkboard-section" id="corkboard">
       <div className="corkboard-container">
@@ -18,7 +21,12 @@ const Corkboard = () => {
         {/* The Dark Corkboard Graphic Card */}
         <ScrollReveal delay={0.1} direction="none">
           <div className="corkboard-card">
-            <div className="corkboard-card-inner">
+            <div
+              className="corkboard-card-inner"
+              onScroll={() => {
+                if (!hasScrolled) setHasScrolled(true)
+              }}
+            >
               <img
                 src="/images/corkboard.webp"
                 alt="Conspiracy Board - UX detective investigation with pinned newspapers and connected threads"
@@ -28,6 +36,9 @@ const Corkboard = () => {
                 width="2400"
                 height="1530"
               />
+            </div>
+            <div className={`corkboard-scroll-hint ${hasScrolled ? 'is-hidden' : ''}`} aria-hidden="true">
+              ← Scroll horizontally →
             </div>
           </div>
         </ScrollReveal>

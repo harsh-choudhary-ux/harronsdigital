@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { EncryptedText } from './ui/encrypted-text'
 import './UserCursor.css'
 
 const UserCursor = ({ name = 'You', color = '#FFC700' }) => {
   const [isClicking, setIsClicking] = useState(false)
   const [isHovering, setIsHovering] = useState(false)
+  const [cursorText, setCursorText] = useState(name)
   const [isTouch, setIsTouch] = useState(false)
 
   const containerRef = useRef(null)
   const arrowRef = useRef(null)
   const tagRef = useRef(null)
+  const activeTextRef = useRef(name)
 
   // Motion physics refs
   const posRef = useRef({
@@ -21,10 +25,11 @@ const UserCursor = ({ name = 'You', color = '#FFC700' }) => {
 
   useEffect(() => {
     // Only disable custom cursor if device is EXCLUSIVELY touch-only (no mouse / trackpad attached)
-    const isTouchOnly = 
-      window.matchMedia('(pointer: coarse)').matches && 
-      !window.matchMedia('(any-pointer: fine)').matches &&
-      !window.matchMedia('(pointer: fine)').matches
+    const isTouchOnly =
+      window.matchMedia('(max-width: 768px)').matches ||
+      (window.matchMedia('(pointer: coarse)').matches &&
+        !window.matchMedia('(any-pointer: fine)').matches &&
+        !window.matchMedia('(pointer: fine)').matches)
 
     if (isTouchOnly) {
       setIsTouch(true)
@@ -52,11 +57,17 @@ const UserCursor = ({ name = 'You', color = '#FFC700' }) => {
         arrowRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`
       }
 
-      // Check if hovering interactive element
-      const target = e.target
+      // Check if hovering interactive element or custom cursor text region
+      const target = e.target instanceof Element ? e.target : document.elementFromPoint(e.clientX, e.clientY)
       if (target && target.closest) {
         const interactive = target.closest('a, button, [role="button"], input, textarea, select, .btn')
         setIsHovering(!!interactive)
+        const customCursorEl = target.closest('[data-cursor-text]')
+        const nextText = customCursorEl ? customCursorEl.getAttribute('data-cursor-text') : name
+        if (activeTextRef.current !== nextText) {
+          activeTextRef.current = nextText
+          setCursorText(nextText)
+        }
       }
     }
 
@@ -115,7 +126,7 @@ const UserCursor = ({ name = 'You', color = '#FFC700' }) => {
       document.removeEventListener('mouseenter', handleMouseEnter)
       if (rafId) cancelAnimationFrame(rafId)
     }
-  }, [])
+  }, [name])
 
   if (isTouch) return null
 
@@ -152,9 +163,21 @@ const UserCursor = ({ name = 'You', color = '#FFC700' }) => {
 
       {/* Smooth Trailing Name Tag */}
       <div ref={tagRef} className="user-cursor-tag-wrap">
-        <div className="user-cursor-tag" style={{ background: color }}>
-          {name}
-        </div>
+        <motion.div
+          layout
+          className="user-cursor-tag"
+          style={{ background: color }}
+          transition={{ layout: { duration: 0.24, ease: [0.16, 1, 0.3, 1] } }}
+        >
+          <EncryptedText
+            text={cursorText}
+            className="user-cursor-tag-text"
+            encryptedClassName="user-cursor-encrypted"
+            revealedClassName="user-cursor-revealed"
+            revealDelayMs={30}
+            flipDelayMs={35}
+          />
+        </motion.div>
       </div>
     </div>
   )

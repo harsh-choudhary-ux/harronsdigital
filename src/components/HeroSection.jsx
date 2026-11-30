@@ -1,4 +1,4 @@
-import { useRef, useMemo } from 'react'
+import { useRef, useMemo, useState, useEffect } from 'react'
 import { Sun, Moon } from 'lucide-react'
 import PixelTrail from './PixelTrail'
 import HeroShowcase from './HeroShowcase'
@@ -18,6 +18,18 @@ const HeroSection = () => {
   const { isDark, setIsDark, isDarkRef } = useDarkMode()
   const liveTime = useLiveTime()
   const currentRole = useRoleRotator()
+
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)')
+    const onChange = (e) => setIsMobile(e.matches)
+    setIsMobile(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   const heroRef = useRef(null)
   const ghostRef = useRef(null)
@@ -96,12 +108,14 @@ const HeroSection = () => {
     }
   }, [scrollProgress, pillGeom])
 
-  // Shared style for both HeroContent layers (opacity + translateY driven by scroll)
-  const heroContentStyle = {
-    opacity: heroOpacity,
-    transform: `translateY(${heroTranslateY}px)`,
-    pointerEvents: heroOpacity < 0.05 ? 'none' : 'auto',
-  }
+  // Shared style for both HeroContent layers (opacity + translateY driven by scroll on desktop)
+  const heroContentStyle = isMobile
+    ? { opacity: 1, transform: 'none', pointerEvents: 'auto' }
+    : {
+        opacity: heroOpacity,
+        transform: `translateY(${heroTranslateY}px)`,
+        pointerEvents: heroOpacity < 0.05 ? 'none' : 'auto',
+      }
 
   return (
     <section className={`hero-scroll-track ${isDark ? 'is-dark' : ''}`} id="hero" ref={trackRef}>
@@ -140,7 +154,7 @@ const HeroSection = () => {
             <div className="ghost-cloud-layer ghost-cloud-mist" />
             <div className="ghost-cloud-ambient-light" />
           </div>
-          <HeroContent isGhost liveTime={liveTime} currentRole={currentRole} style={heroContentStyle} />
+          <HeroContent isGhost isMobile={isMobile} liveTime={liveTime} currentRole={currentRole} style={heroContentStyle} />
         </div>
 
         {/* Layer 2: PixelTrail Canvas — cosmic shader (Cosmic Dark only) */}
@@ -150,40 +164,44 @@ const HeroSection = () => {
 
         {/* Layer 3: Normal — original dark text */}
         <div className="hero-layer hero-layer-normal" ref={normalRef}>
-          <HeroContent liveTime={liveTime} currentRole={currentRole} pillRef={pillRef} style={heroContentStyle} />
+          <HeroContent isMobile={isMobile} liveTime={liveTime} currentRole={currentRole} pillRef={pillRef} style={heroContentStyle} />
         </div>
 
-        {/* Layer 4: Expanding Showcase Stage */}
+        {/* Layer 4: Expanding Showcase Stage (Desktop scroll-zoom; Mobile static section after hero) */}
         <div className="hero-showcase-stage">
-          <div
-            ref={boxRef}
-            className="showcase-expanding-box"
-            style={{
-              transform: `translate3d(${showcaseTranslateX}px, ${showcaseTranslateY}px, 0) scale(${showcaseScaleX}, ${showcaseScaleY})`,
-              transformOrigin: 'center center',
-              borderRadius: showcaseBorderRadiusCSS,
-              opacity: hasMeasured ? 1 : 0,
-              boxShadow: expandEase < 0.08 ? 'none' : '0 25px 80px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08)',
-              pointerEvents: isInteractive ? 'auto' : 'none',
-            }}
-          >
+          {isMobile ? (
+            <HeroShowcase embedded={false} />
+          ) : (
             <div
-              className="showcase-zoom-wrapper"
+              ref={boxRef}
+              className="showcase-expanding-box"
               style={{
-                width: '100%',
-                height: '100%',
-                position: 'absolute',
-                inset: 0,
-                transform: `translate3d(${innerTranslateX}px, ${innerTranslateY}px, 0) scale(${innerScaleX}, ${innerScaleY})`,
+                transform: `translate3d(${showcaseTranslateX}px, ${showcaseTranslateY}px, 0) scale(${showcaseScaleX}, ${showcaseScaleY})`,
                 transformOrigin: 'center center',
-                willChange: 'transform',
+                borderRadius: showcaseBorderRadiusCSS,
+                opacity: hasMeasured ? 1 : 0,
+                boxShadow: expandEase < 0.08 ? 'none' : '0 25px 80px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08)',
+                pointerEvents: isInteractive ? 'auto' : 'none',
               }}
             >
-              <div className="showcase-interactive-layer">
-                <HeroShowcase embedded={true} />
+              <div
+                className="showcase-zoom-wrapper"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  position: 'absolute',
+                  inset: 0,
+                  transform: `translate3d(${innerTranslateX}px, ${innerTranslateY}px, 0) scale(${innerScaleX}, ${innerScaleY})`,
+                  transformOrigin: 'center center',
+                  willChange: 'transform',
+                }}
+              >
+                <div className="showcase-interactive-layer">
+                  <HeroShowcase embedded={true} />
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
 
       </div>

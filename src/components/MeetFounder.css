@@ -178,3 +178,44 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+@media (max-width: 768px) {
+  .founder-exp-item {
+    gap: 12px;
+  }
+
+  .founder-exp-role {
+    font-size: 14px;
+  }
+
+  .founder-exp-period {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+
+  .founder-stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding-top: 24px;
+  }
+
+  .founder-stat-item h4 {
+    font-size: 26px;
+  }
+
+  .founder-stat-item p {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .founder-socials .site-btn {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: space-between;
+  }
+
+  .founder-socials .site-btn:last-child {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}

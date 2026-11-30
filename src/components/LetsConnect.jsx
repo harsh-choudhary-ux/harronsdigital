@@ -1,11 +1,12 @@
 import ScrollReveal from './ScrollReveal'
+import { LINKEDIN_URL, INSTAGRAM_URL, GMAIL_MAILTO } from '../constants/contact'
 import './LetsConnect.css'
 
 const SOCIALS = [
   {
     id: 'connect-linkedin',
     label: 'LinkedIn',
-    href: 'https://linkedin.com',
+    href: LINKEDIN_URL,
     icon: (
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <path d="M5 7.5V15M5 5v.01M10 15v-4a2 2 0 014 0v4m0-4v4M10 11V7.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
@@ -16,7 +17,7 @@ const SOCIALS = [
   {
     id: 'connect-instagram',
     label: 'Instagram',
-    href: 'https://instagram.com',
+    href: INSTAGRAM_URL,
     icon: (
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <rect x="2" y="2" width="16" height="16" rx="5" stroke="currentColor" strokeWidth="1.6"/>
@@ -28,7 +29,7 @@ const SOCIALS = [
   {
     id: 'connect-gmail',
     label: 'Gmail',
-    href: 'mailto:Harshchoudhary.ux@gmail.com',
+    href: GMAIL_MAILTO,
     icon: (
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <rect x="2" y="4" width="16" height="12" rx="2" stroke="currentColor" strokeWidth="1.6"/>
@@ -50,7 +51,7 @@ const LetsConnect = () => {
               Let's <span className="lc-headline-accent">Connect</span>
             </h2>
             <p className="lc-subtext">
-              Whether you have a project, a question, or just want to say hi — my inbox is always open.
+              Whether you have a project, a question, or just want to say hi, my inbox is always open.
             </p>
           </div>
         </ScrollReveal>
@@ -58,7 +59,7 @@ const LetsConnect = () => {
         <ScrollReveal delay={0.1}>
           <a
             id="connect-email-cta"
-            href="mailto:Harshchoudhary.ux@gmail.com"
+            href={GMAIL_MAILTO}
             className="lc-email-cta"
           >
             <span className="lc-email-text">Harshchoudhary.ux@gmail.com</span>

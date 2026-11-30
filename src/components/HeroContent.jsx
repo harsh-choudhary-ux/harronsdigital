@@ -10,6 +10,7 @@ export const LONGEST_ROLE = ROLES.reduce((a, b) => (a.length > b.length ? a : b)
  */
 const HeroContent = ({
   isGhost = false,
+  isMobile = false,
   liveTime,
   currentRole = 'UI UX Designer',
   style = {},
@@ -30,9 +31,13 @@ const HeroContent = ({
           <span
             className="hero-pill hero-pill-showcase"
             ref={pillRef}
-            aria-hidden="true"
-            style={{ visibility: 'hidden' }}
-          />{' '}
+            aria-hidden={!isMobile}
+            style={isMobile ? undefined : { visibility: 'hidden' }}
+          >
+            {isMobile && (
+              <img src="/images/Frame 1410104002.png" alt="HRMS Showcase" className="hero-pill-img" />
+            )}
+          </span>{' '}
           a{' '}
           <span className="purple hero-role-rotator">
             <span className="hero-role-sizer" aria-hidden="true">
