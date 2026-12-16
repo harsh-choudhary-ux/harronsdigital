@@ -5,24 +5,24 @@ import './FAQ.css'
 
 const faqs = [
   {
-    q: 'Why choose Harron over hiring a full-time senior designer?',
-    a: 'A seasoned senior designer commands $130,000+ plus equity and benefits, and you may not always have a 40-hour pipeline every single week. With Harron, you get direct, senior-level output with zero overhead, faster velocity, and total flexibility.',
+    q: 'Can I hire you directly as a designer or work with Harrons Digital as an agency?',
+    a: 'You can do both. Whether you need me as a dedicated senior UI/UX & CRO designer embedded in your product team or want Harrons Digital to own an end-to-end SaaS, mobile app, or Shopify CRO sprint, you collaborate directly with me from discovery to final handoff.',
   },
   {
-    q: 'How fast will my website be designed and launched?',
-    a: 'Most high-conversion landing page sprints take between 5 to 7 business days. Comprehensive multi-page platforms and design system overhauls generally require 14 to 21 business days.',
+    q: 'What types of projects do you and Harrons Digital specialize in?',
+    a: 'We specialize in B2B SaaS dashboards, Figma design systems, mobile apps, and high-converting Shopify & DTC e-commerce stores. Every layout and flow is backed by UX audits, Hotjar heatmaps, funnel analysis, and A/B testing rather than guesswork.',
   },
   {
-    q: 'What technology stack do you design and develop with?',
-    a: 'We architect all visual layouts and design systems in Figma. For engineering, we specialize in high-performance Framer builds and custom React web applications with 100/100 Core Web Vitals and frictionless CMS editing.',
+    q: 'How fast can we launch a website, CRO sprint, or product redesign?',
+    a: 'Most high-conversion landing page and CRO sprints ship in 5 to 7 business days. Comprehensive multi-page websites, mobile app flows, and full Figma design systems typically take 2 to 3 weeks depending on scope.',
   },
   {
-    q: 'What if the designs do not meet our initial expectations?',
-    a: 'We offer unlimited revisions until you are 100% thrilled with the finished product. We conduct thorough discovery beforehand to ensure our creative trajectory is in lockstep with your brand vision.',
+    q: 'How do you hand off designs to our engineering team?',
+    a: 'Every project is delivered in clean, developer-ready Figma files with tokenized variables, interactive prototypes, edge-case states, and clear specs so engineers can ship smoothly in React, TypeScript, WordPress, or Shopify.',
   },
   {
-    q: 'How do we collaborate and communicate during the build?',
-    a: 'We set up a private Slack Connect channel for real-time questions, paired with asynchronous Loom video walkthroughs for milestone reviews. No endless, unproductive meetings, just relentless progress.',
+    q: 'How do we communicate and review progress during a build?',
+    a: 'We collaborate via Slack, Notion, or Microsoft Teams paired with Loom video walkthroughs and focused weekly check-ins. You get transparent, real-time progress in Figma without endless agency meetings.',
   },
 ]
 

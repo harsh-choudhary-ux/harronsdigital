@@ -8,7 +8,7 @@ const blogPosts = [
     title: 'Logo Design',
     description: 'Brand identity crafted from scratch',
     readTime: '2 Min Read',
-    image: '/images/showcase-1.webp',
+    image: '/images/Mockup-1.png',
     href: '#',
   },
   {
@@ -16,7 +16,7 @@ const blogPosts = [
     title: 'Packaging Design',
     description: 'Strategic visuals that sell on shelf',
     readTime: '3 Min Read',
-    image: '/images/showcase-2.webp',
+    image: '/images/Mockup-2.png',
     href: '#',
   },
   {
@@ -24,7 +24,7 @@ const blogPosts = [
     title: 'Code Editor Redesign',
     description: 'Rethinking the developer experience',
     readTime: '1 Min Read',
-    image: '/images/showcase-3.webp',
+    image: '/images/Mockup-3.png',
     href: '#',
   },
   {
@@ -32,7 +32,7 @@ const blogPosts = [
     title: 'Detailed Visual Components',
     description: 'Pixel-perfect UI at every scale',
     readTime: '4 Min Read',
-    image: '/images/recent-work-wide.webp',
+    image: '/images/Mockup-4.png',
     href: '#',
   },
   {
@@ -40,7 +40,7 @@ const blogPosts = [
     title: 'Waste Management System',
     description: 'Mockup for a smarter civic platform',
     readTime: '3 Min Read',
-    image: '/images/hero-showcase.webp',
+    image: '/images/Mockup-5.png',
     href: '#',
   },
   {
@@ -48,7 +48,7 @@ const blogPosts = [
     title: 'Money Tracker Mock Project',
     description: 'Personal finance, beautifully designed',
     readTime: '2 Min Read',
-    image: '/images/testimonials-laptop-bg.webp',
+    image: '/images/Mockup-6.png',
     href: '#',
   },
 ]
@@ -61,7 +61,7 @@ const BlogInsights = () => {
         {/* Heading area */}
         <ScrollReveal>
           <div className="blog-header">
-            <p className="blog-kicker">(Intro)</p>
+            <p className="blog-kicker">(Archive)</p>
             <div className="blog-title-wrap">
               <h2 className="blog-watermark">Other Work</h2>
             </div>

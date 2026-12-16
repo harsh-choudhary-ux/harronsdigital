@@ -6,6 +6,7 @@ import ServicesSection from '../components/ServicesSection'
 import Testimonials from '../components/Testimonials'
 import HowWeWork from '../components/HowWeWork'
 import MeetFounder from '../components/MeetFounder'
+import TechStack from '../components/TechStack'
 import Corkboard from '../components/Corkboard'
 import BlogInsights from '../components/BlogInsights'
 import FAQ from '../components/FAQ'
@@ -68,26 +69,26 @@ const HOME_SCHEMA = {
       mainEntity: [
         {
           '@type': 'Question',
-          name: 'Why choose Harron over hiring a full-time senior designer?',
+          name: 'Can I hire you directly as a designer or work with Harrons Digital as an agency?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'With Harron, you get direct senior-level output with zero overhead, faster velocity, and total flexibility.',
+            text: 'You can do both. Whether you need a dedicated senior UI/UX & CRO designer embedded in your team or want Harrons Digital to own an end-to-end SaaS, mobile app, or Shopify CRO sprint, you collaborate directly from discovery to handoff.',
           },
         },
         {
           '@type': 'Question',
-          name: 'How fast will my website be designed and launched?',
+          name: 'What types of projects do you and Harrons Digital specialize in?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Most high-conversion landing page sprints take between 5 to 7 business days, while multi-page platforms and design systems require 14 to 21 business days.',
+            text: 'B2B SaaS dashboards, Figma design systems, mobile apps, and high-converting Shopify & DTC e-commerce stores backed by UX audits, Hotjar heatmaps, funnel analysis, and A/B testing.',
           },
         },
         {
           '@type': 'Question',
-          name: 'What technology stack do you design and develop with?',
+          name: 'How fast can we launch a website, CRO sprint, or product redesign?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'We architect all visual layouts and design systems in Figma, and build with Framer and custom React web applications.',
+            text: 'Most high-conversion landing page and CRO sprints ship in 5 to 7 business days, while full Figma design systems and multi-page builds take 2 to 3 weeks.',
           },
         },
       ],
@@ -130,6 +131,7 @@ const Home = () => {
         <ServicesSection />
         <HowWeWork />
         <MeetFounder />
+        <TechStack />
         <Testimonials />
         <Corkboard />
         <BlogInsights />

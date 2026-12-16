@@ -1,0 +1,133 @@
+/* ===== TECH STACK SECTION (DARK MODE) ===== */
+.tech-stack-section {
+  position: relative;
+  width: 100%;
+  padding: 90px 24px 110px;
+  background: #353535;
+  color: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.tech-stack-container {
+  max-width: 1424px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.tech-stack-inner {
+  max-width: 975px;
+  margin: 0 auto;
+}
+
+.tech-stack-heading {
+  font-family: var(--font);
+  font-size: clamp(35px, 3.75vw, 48px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  margin: 0 0 40px;
+}
+
+.tech-stack-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 35px;
+}
+
+.tech-stack-group {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.tech-stack-category {
+  font-family: var(--font);
+  font-size: 17.5px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.5);
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.tech-stack-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 30px;
+}
+
+.tech-stack-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+
+.tech-stack-item:hover {
+  transform: translateY(-1px);
+}
+
+.tech-stack-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.tech-stack-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tech-stack-name {
+  font-family: var(--font);
+  font-size: 20px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .tech-stack-section {
+    padding: 56px 20px 72px;
+  }
+
+  .tech-stack-container {
+    padding: 0;
+  }
+
+  .tech-stack-heading {
+    font-size: 32px;
+    margin-bottom: 28px;
+  }
+
+  .tech-stack-groups {
+    gap: 26px;
+  }
+
+  .tech-stack-category {
+    font-size: 15px;
+  }
+
+  .tech-stack-items {
+    gap: 14px 22px;
+  }
+
+  .tech-stack-icon {
+    width: 19px;
+    height: 19px;
+  }
+
+  .tech-stack-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tech-stack-name {
+    font-size: 17px;
+  }
+}

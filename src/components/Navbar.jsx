@@ -69,12 +69,11 @@ const Navbar = () => {
 
           <div className="navbar-actions">
             <a
-              href="/Harsh%20Choudhary%20CV.pdf"
+              href="https://drive.google.com/file/d/1XOg9pmgt84IkHXc-TLf3UOQh1ikXBn02/view?usp=sharing"
               target="_blank"
               rel="noopener noreferrer"
               className="navbar-resume-btn"
-              aria-label="Download Resume"
-              download="Harsh Choudhary CV.pdf"
+              aria-label="View Resume"
             >
               <span className="resume-btn-text">RESUME</span>
               <span className="resume-btn-icon">
@@ -113,10 +112,9 @@ const Navbar = () => {
             <a href="#faq" onClick={(e) => scrollToSection(e, 'faq')}>FAQ</a>
             <a href="#contact" onClick={(e) => scrollToSection(e, 'contact')}>Contact</a>
             <a
-              href="/Harsh%20Choudhary%20CV.pdf"
+              href="https://drive.google.com/file/d/1XOg9pmgt84IkHXc-TLf3UOQh1ikXBn02/view?usp=sharing"
               target="_blank"
               rel="noopener noreferrer"
-              download="Harsh Choudhary CV.pdf"
               className="mobile-resume-link"
               onClick={() => setMobileOpen(false)}
             >
