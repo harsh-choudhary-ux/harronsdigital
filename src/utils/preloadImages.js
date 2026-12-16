@@ -1,6 +1,6 @@
 export const ALL_SITE_IMAGES = [
   '/images/cloud-transition.webp',
-  '/images/hero-pill-1.webp',
+  '/images/hero-pill-2.webp',
   '/images/hero-pill-2.webp',
   '/images/hero-pill-3.webp',
   '/images/Frame 1410104002.png',
@@ -51,7 +51,7 @@ export function preloadSiteImages(timeoutMs = 4500) {
         img.decoding = 'async'
         const done = () => {
           if (typeof img.decode === 'function') {
-            img.decode().catch(() => {}).finally(resolve)
+            img.decode().catch(() => { }).finally(resolve)
           } else {
             resolve()
           }

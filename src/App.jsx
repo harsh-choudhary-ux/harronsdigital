@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
+import { useRef, useEffect } from 'react'
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import UserCursor from './components/UserCursor'
 import SmoothScroll from './components/SmoothScroll'
@@ -8,15 +9,31 @@ import Home from './pages/Home'
 import DinoGame from './pages/DinoGame'
 import DesignSystem from './pages/DesignSystem'
 
-const KNOWN_ROUTES = ['/', '/works', '/services', '/about', '/blog', '/contact', '/dino', '/design-system']
+const KNOWN_ROUTES = ['/', '/works', '/services', '/about', '/blog', '/contact', '/404', '/design-system']
 
 function AppInner() {
   const { pathname } = useLocation()
-  const isSpecialPage = !KNOWN_ROUTES.includes(pathname) || pathname === '/dino' || pathname === '/design-system'
+  const prevPathnameRef = useRef(pathname)
+  const isPrevSpecialPage =
+    !KNOWN_ROUTES.includes(prevPathnameRef.current) ||
+    prevPathnameRef.current === '/404' ||
+    prevPathnameRef.current === '/design-system'
+  const cameFromSpecialPage = isPrevSpecialPage && pathname !== prevPathnameRef.current
+  const skipPreloaderRef = useRef(false)
+
+  if (cameFromSpecialPage) {
+    skipPreloaderRef.current = true
+  }
+
+  useEffect(() => {
+    prevPathnameRef.current = pathname
+  }, [pathname])
+
+  const isSpecialPage = !KNOWN_ROUTES.includes(pathname) || pathname === '/404' || pathname === '/design-system'
 
   return (
     <SmoothScroll>
-      {!isSpecialPage && <Preloader />}
+      {!isSpecialPage && !skipPreloaderRef.current && <Preloader />}
       <UserCursor name="You" color="#FFC700" />
       <Navbar />
       <Routes>
@@ -26,7 +43,8 @@ function AppInner() {
         <Route path="/about" element={<Home />} />
         <Route path="/blog" element={<Home />} />
         <Route path="/contact" element={<Home />} />
-        <Route path="/dino" element={<DinoGame />} />
+        <Route path="/404" element={<DinoGame is404 />} />
+        <Route path="/dino" element={<Navigate to="/404" replace />} />
         <Route path="/design-system" element={<DesignSystem />} />
         <Route path="*" element={<DinoGame is404 />} />
       </Routes>

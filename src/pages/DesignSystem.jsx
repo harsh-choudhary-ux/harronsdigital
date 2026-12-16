@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import ImageWithSkeleton from '../components/ImageWithSkeleton'
 import SEOHead from '../components/SEOHead'
+import { usePageTransition } from '../context/TransitionContext'
 import {
   AlertOctagon,
   AlertTriangle,
@@ -26,6 +27,7 @@ import ContactFooter from '../components/ContactFooter'
 import './DesignSystem.css'
 
 const DesignSystem = () => {
+  const { navigateWithTransition } = usePageTransition()
   // ── Audit Problem selector ──
   const [activeAudit, setActiveAudit] = useState(0)
 
@@ -360,7 +362,14 @@ const DesignSystem = () => {
       <div className="ds-container">
         {/* ── Breadcrumb ── */}
         <div className="ds-back-bar">
-          <Link to="/" className="ds-back-link">
+          <Link
+            to="/"
+            className="ds-back-link"
+            onClick={(e) => {
+              e.preventDefault()
+              navigateWithTransition('/')
+            }}
+          >
             <ArrowLeft size={20} strokeWidth={2} /> Back to portfolio
           </Link>
         </div>

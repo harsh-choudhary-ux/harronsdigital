@@ -1,15 +1,72 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import SEOHead from '../components/SEOHead'
+import { LEADERBOARD_CONFIG } from '../config/leaderboardConfig'
+import { validateName } from '../utils/nameFilter'
+import {
+  getBoard,
+  getNextPlayerToPass,
+  getRank,
+  saveScore,
+  seedIfEmpty,
+} from '../utils/leaderboardStore'
 import './DinoGame.css'
 
-const DinoGame = ({ is404 = false }) => {
+const { MIN_SCORE_TO_SAVE, TOP_VISIBLE, STORAGE_KEYS } = LEADERBOARD_CONFIG
+
+const DinoGame = ({ is404 = true }) => {
   const canvasRef = useRef(null)
-  const gameRef = useRef(null)
+  const nameInputRef = useRef(null)
+  const gameControlRef = useRef(null)
+  const longPressTimerRef = useRef(null)
+
+  const [boardState, setBoardState] = useState(() => getBoard())
+  const [playerName, setPlayerName] = useState(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.PLAYER_NAME) || ''
+    } catch {
+      return ''
+    }
+  })
+  const [gamePhase, setGamePhase] = useState('idle') // 'idle' | 'running' | 'paused' | 'over'
+  const [lastRunScore, setLastRunScore] = useState(0)
+  const [hasSavedRun, setHasSavedRun] = useState(false)
+  const [saveResult, setSaveResult] = useState(null)
+  const [saveError, setSaveError] = useState('')
+  const [copiedShare, setCopiedShare] = useState(false)
+  const [freshBoardNotice, setFreshBoardNotice] = useState(() => boardState.wasReset)
+
+  const entries = boardState.entries
+  const totalPlayers = entries.length
+  const youEntry = entries.find((e) => e.isYou) || null
+
+  // Handle ?reset=1 hidden reset param
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('reset') === '1') {
+        seedIfEmpty(true)
+        localStorage.removeItem(STORAGE_KEYS.PLAYER_NAME)
+        localStorage.removeItem(STORAGE_KEYS.BEST_SCORE)
+        setBoardState(getBoard())
+        setPlayerName('')
+        setSaveResult(null)
+        setHasSavedRun(false)
+        setFreshBoardNotice(true)
+      }
+    } catch { }
+  }, [])
+
+  // Clear fresh board notice after 3s
+  useEffect(() => {
+    if (!freshBoardNotice) return
+    const t = setTimeout(() => setFreshBoardNotice(false), 3000)
+    return () => clearTimeout(t)
+  }, [freshBoardNotice])
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas || gameRef.current) return
+    if (!canvas) return
 
     /* ---------- config ---------- */
     const W = 600, H = 150, GROUND = 130, S = 2, DX = 30
@@ -24,86 +81,80 @@ const DinoGame = ({ is404 = false }) => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.imageSmoothingEnabled = false
 
-    let COLOR = '#1A1A1A'
-    const readColor = () => {
-      COLOR = getComputedStyle(document.documentElement).getPropertyValue('--text-primary').trim() || '#1A1A1A'
-    }
-    readColor()
-
     const rx = Math.round
 
     /* ---------- full-color pixel sprites ---------- */
     const DINO_PALETTE = {
       '.': null,
-      'G': '#22C55E', // Vibrant T-Rex Green
-      'D': '#15803D', // Dark Forest Green (Ridge, outline, shadows)
-      'L': '#86EFAC', // Light Green Belly Patch
-      'W': '#FFFFFF', // White Sclera
-      'P': '#0F172A', // Dark Pupil
-      'R': '#F43F5E', // Rose-Red Mouth Interior
-      'Y': '#FEF08A', // Pale Yellow Claws / Teeth
-      'X': '#EF4444', // Red Dead Eye X
+      'G': '#22C55E',
+      'D': '#15803D',
+      'L': '#86EFAC',
+      'W': '#FFFFFF',
+      'P': '#0F172A',
+      'R': '#F43F5E',
+      'Y': '#FEF08A',
+      'X': '#EF4444',
     }
 
     const DINO_COLOR_TOP = [
-      "............DDGGGGGG..", // 0: top of skull
-      "............DGGGGGGGD.", // 1: top of skull
-      "...........DDWPGGGGGD.", // 2: white eye with pupil
-      "...........DGGGGGGGGD.", // 3: solid head
-      "...........DGGGGGGGGD.", // 4: solid head
-      "...........DGGGGGGGGD.", // 5: solid head
-      "...........DGGGGGRRR..", // 6: open mouth cutout with pink/red interior!
-      "..D.......DGGGGGGGY...", // 7: upright tail (col 2), lower jaw with tooth Y
-      "..D......DGGGGLL......", // 8: tail, neck, chest highlight
-      "..DD....DDGGGGLLDD....", // 9: tail, shoulder
-      "..DD....DDGGGGLLDD....", // 10: tail, shoulder
-      "..DDGGGGGGGGLLLL.Y....", // 11: body, light belly, tiny T-Rex hand (col 17)
-      "..DDGGGGGGGGLLLL......", // 12: body
-      "...DDGGGGGGGLLLL......", // 13: lower body
-      "....DDGGGGGGGGLL......", // 14: hip
-      ".....DDGGGGGGGGG......", // 15: thighs
-      "......DDGGGGGGGG......", // 16: pelvis
+      "............DDGGGGGG..",
+      "............DGGGGGGGD.",
+      "...........DDWPGGGGGD.",
+      "...........DGGGGGGGGD.",
+      "...........DGGGGGGGGD.",
+      "...........DGGGGGGGGD.",
+      "...........DGGGGGRRR..",
+      "..D.......DGGGGGGGY...",
+      "..D......DGGGGLL......",
+      "..DD....DDGGGGLLDD....",
+      "..DD....DDGGGGLLDD....",
+      "..DDGGGGGGGGLLLL.Y....",
+      "..DDGGGGGGGGLLLL......",
+      "...DDGGGGGGGLLLL......",
+      "....DDGGGGGGGGLL......",
+      ".....DDGGGGGGGGG......",
+      "......DDGGGGGGGG......",
     ]
 
     const LEGS_STAND = [
-      ".......DDD.DD.........", // 17
-      ".......DG...G.........", // 18
-      ".......D....G.........", // 19
-      ".......YY..YYY........", // 20: feet with claw tips
+      ".......DDD.DD.........",
+      ".......DG...G.........",
+      ".......D....G.........",
+      ".......YY..YYY........",
     ]
 
     const LEGS_RUN_A = [
-      ".......DDD.DD.........", // 17
-      ".......DG...DDD.......", // 18: right leg lifted back
-      ".......D.....YY.......", // 19
-      ".......YY.............", // 20: left foot down
+      ".......DDD.DD.........",
+      ".......DG...DDD.......",
+      ".......D.....YY.......",
+      ".......YY.............",
     ]
 
     const LEGS_RUN_B = [
-      ".......DDD.DD.........", // 17
-      ".....DDD....G.........", // 18: left leg lifted forward
-      "......YY....G.........", // 19
-      "...........YYY........", // 20: right foot down
+      ".......DDD.DD.........",
+      ".....DDD....G.........",
+      "......YY....G.........",
+      "...........YYY........",
     ]
 
     const DINO_DEAD = [
-      "............DDGGGGGG..", // 0
-      "............D.XX.GGGD.", // 1: top of X
-      "...........DD.XX.GGGD.", // 2: center of X
-      "...........D..XX.GGGD.", // 3: bottom of X
-      "...........DGGGGGGGGD.", // 4
-      "...........DGGGGGGGGD.", // 5
-      "...........DGGGGGRRR..", // 6
-      "..D.......DGGGGGGGY...", // 7
-      "..D......DGGGGLL......", // 8
-      "..DD....DDGGGGLLDD....", // 9
-      "..DD....DDGGGGLLDD....", // 10
-      "..DDGGGGGGGGLLLL.Y....", // 11
-      "..DDGGGGGGGGLLLL......", // 12
-      "...DDGGGGGGGLLLL......", // 13
-      "....DDGGGGGGGGLL......", // 14
-      ".....DDGGGGGGGGG......", // 15
-      "......DDGGGGGGGG......", // 16
+      "............DDGGGGGG..",
+      "............D.XX.GGGD.",
+      "...........DD.XX.GGGD.",
+      "...........D..XX.GGGD.",
+      "...........DGGGGGGGGD.",
+      "...........DGGGGGGGGD.",
+      "...........DGGGGGRRR..",
+      "..D.......DGGGGGGGY...",
+      "..D......DGGGGLL......",
+      "..DD....DDGGGGLLDD....",
+      "..DD....DDGGGGLLDD....",
+      "..DDGGGGGGGGLLLL.Y....",
+      "..DDGGGGGGGGLLLL......",
+      "...DDGGGGGGGLLLL......",
+      "....DDGGGGGGGGLL......",
+      ".....DDGGGGGGGGG......",
+      "......DDGGGGGGGG......",
       ...LEGS_STAND,
     ]
 
@@ -112,35 +163,35 @@ const DinoGame = ({ is404 = false }) => {
     const DINO_RUN_B = [...DINO_COLOR_TOP, ...LEGS_RUN_B]
 
     const DUCK_COLOR_BODY = [
-      "...................DDGGGGGG..", // 0
-      "...................DGGGGGGGD.", // 1
-      "..................DDWPGGGGGD.", // 2: eye
-      "..................DGGGGGGGGD.", // 3
-      "..................DGGGGGGGGD.", // 4
-      "..................DGGGGGRRR..", // 5: mouth
-      "..D..............DGGGGGGGY...", // 6
-      "..D.............DGGGGLL......", // 7
-      "..DD...........DDGGGGLL......", // 8
-      "..DDGGGGGGGGGGGGGGGGLLLL.Y...", // 9
-      "..DDGGGGGGGGGGGGGGGGLLLL.....", // 10
-      "...DDGGGGGGGGGGGGGGGLLLL.....", // 11
-      ".....DDGGGGGGGGGGGGGLLL......", // 12
+      "...................DDGGGGGG..",
+      "...................DGGGGGGGD.",
+      "..................DDWPGGGGGD.",
+      "..................DGGGGGGGGD.",
+      "..................DGGGGGGGGD.",
+      "..................DGGGGGRRR..",
+      "..D..............DGGGGGGGY...",
+      "..D.............DGGGGLL......",
+      "..DD...........DDGGGGLL......",
+      "..DDGGGGGGGGGGGGGGGGLLLL.Y...",
+      "..DDGGGGGGGGGGGGGGGGLLLL.....",
+      "...DDGGGGGGGGGGGGGGGLLLL.....",
+      ".....DDGGGGGGGGGGGGGLLL......",
     ]
 
     const DUCK_RUN_A = [
       ...DUCK_COLOR_BODY,
-      ".......DDD...DD..............", // 13
-      ".......DG.....DDD............", // 14
-      ".......D.......YY............", // 15
-      ".......YY....................", // 16
+      ".......DDD...DD..............",
+      ".......DG.....DDD............",
+      ".......D.......YY............",
+      ".......YY....................",
     ]
 
     const DUCK_RUN_B = [
       ...DUCK_COLOR_BODY,
-      ".......DDD...DD..............", // 13
-      ".....DDD......G..............", // 14
-      "......YY......G..............", // 15
-      ".............YYY.............", // 16
+      ".......DDD...DD..............",
+      ".....DDD......G..............",
+      "......YY......G..............",
+      ".............YYY.............",
     ]
 
     function drawSprite(rows, x, y) {
@@ -168,17 +219,13 @@ const DinoGame = ({ is404 = false }) => {
     function drawCactus(x, h, t) {
       x = rx(x)
       const gy = GROUND, tx = x + 7
-      // 1. Cactus trunk: shadow base
       ctx.fillStyle = '#15803D'
       ctx.fillRect(tx, gy - h, t, h)
-      // 2. Trunk main fill: vibrant emerald
       ctx.fillStyle = '#16A34A'
       ctx.fillRect(tx + 1, gy - h, t - 2, h)
-      // 3. Trunk highlight stripe on the left edge
       ctx.fillStyle = '#4ADE80'
       ctx.fillRect(tx + 1, gy - h, Math.max(1, (t * 0.28) | 0), h)
 
-      // 4. Left arm
       const ah = rx(h * .32), ay = gy - rx(h * .62)
       ctx.fillStyle = '#15803D'
       ctx.fillRect(x, ay, 7, 4)
@@ -189,7 +236,6 @@ const DinoGame = ({ is404 = false }) => {
       ctx.fillStyle = '#4ADE80'
       ctx.fillRect(x + 1, ay - ah + 1, 1, ah + 2)
 
-      // 5. Right arm
       const ah2 = rx(h * .25), ay2 = gy - rx(h * .45)
       ctx.fillStyle = '#15803D'
       ctx.fillRect(tx + t, ay2, 7, 4)
@@ -200,7 +246,6 @@ const DinoGame = ({ is404 = false }) => {
       ctx.fillStyle = '#4ADE80'
       ctx.fillRect(tx + t + 4, ay2 - ah2 + 1, 1, ah2 + 2)
 
-      // 6. Desert flower blossom on top
       ctx.fillStyle = '#F43F5E'
       ctx.fillRect(tx + (t / 2 | 0) - 2, gy - h - 3, 4, 3)
       ctx.fillStyle = '#FDE047'
@@ -209,24 +254,19 @@ const DinoGame = ({ is404 = false }) => {
 
     function drawBird(o) {
       const x = rx(o.x), y = rx(o.y)
-      // Body & head (terracotta orange-red)
       ctx.fillStyle = '#C2410C'
       ctx.fillRect(x + 6, y + 8, 18, 4)
       ctx.fillStyle = '#EA580C'
       ctx.fillRect(x + 22, y + 6, 5, 4)
-      // Beak (golden amber)
       ctx.fillStyle = '#FBBF24'
       ctx.fillRect(x + 27, y + 8, 4, 2)
-      // Tail feathers
       ctx.fillStyle = '#9A3412'
       ctx.fillRect(x, y + 9, 6, 2)
-      // Eye (white + black pupil)
       ctx.fillStyle = '#FFFFFF'
       ctx.fillRect(x + 23, y + 7, 2, 2)
       ctx.fillStyle = '#0F172A'
       ctx.fillRect(x + 24, y + 7, 1, 1)
 
-      // Animated wings (flapping)
       const up = Math.floor(o.t / 0.15) % 2 === 0
       ctx.beginPath()
       if (up) {
@@ -249,12 +289,10 @@ const DinoGame = ({ is404 = false }) => {
     function drawCloud(c) {
       ctx.save()
       const x = rx(c.x), y = rx(c.y)
-      // Cloud underside soft blue shadow
       ctx.fillStyle = 'rgba(186, 230, 253, 0.7)'
       ctx.fillRect(x + 14, y + 1, 14, 3)
       ctx.fillRect(x + 6, y + 4, 32, 3)
       ctx.fillRect(x, y + 7, 46, 4)
-      // Pure white cloud puff
       ctx.fillStyle = '#FFFFFF'
       ctx.fillRect(x + 14, y, 14, 3)
       ctx.fillRect(x + 6, y + 3, 32, 3)
@@ -262,35 +300,13 @@ const DinoGame = ({ is404 = false }) => {
       ctx.restore()
     }
 
-    /* ---------- sound ---------- */
-    let ac = null, muted = false
-    function beep(f, d, type = 'square', vol = .05, delay = 0, f2) {
-      if (muted) return
-      try {
-        ac = ac || new (window.AudioContext || window.webkitAudioContext)()
-        const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain()
-        o.type = type; o.frequency.setValueAtTime(f, t)
-        if (f2) o.frequency.linearRampToValueAtTime(f2, t + d)
-        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d)
-        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d)
-      } catch (e) {}
-    }
-    const sound = {
-      jump:  () => beep(520, .13, 'square', .05, 0, 780),
-      point: () => { beep(880, .07); beep(1170, .12, 'square', .05, .09) },
-      die:   () => { beep(260, .12, 'sawtooth', .06); beep(160, .3, 'sawtooth', .06, .12, 90) }
-    }
-
-    /* expose mute toggle to button */
-    gameRef.current = {
-      toggleMute: () => { muted = !muted; return muted }
-    }
-
     /* ---------- state ---------- */
-    let state = 'idle'
+    let state = 'idle' // 'idle' | 'running' | 'paused' | 'over'
     let speed, distance, score, runTime, lastHundred, flash, overAt = 0
     let hi = 0
-    try { hi = parseInt(localStorage.getItem('dinoHi') || '0', 10) || 0 } catch (e) {}
+    try {
+      hi = parseInt(localStorage.getItem(STORAGE_KEYS.BEST_SCORE) || '0', 10) || 0
+    } catch { }
     const keys = { down: false }
     const dino = { dy: 0, vy: 0, jumping: false, ducking: false, t: 0 }
     let obstacles = [], bumps = [], clouds = []
@@ -314,17 +330,50 @@ const DinoGame = ({ is404 = false }) => {
     }
     reset(); initScenery()
 
+    gameControlRef.current = {
+      pauseIfRunning: () => {
+        if (state === 'running') {
+          state = 'paused'
+          keys.down = false
+          setGamePhase('paused')
+        }
+      },
+      syncBest: (newBest) => {
+        if (newBest > hi) hi = newBest
+      },
+    }
+
     /* ---------- actions ---------- */
     function jump() {
       if (dino.jumping) return
-      dino.jumping = true; dino.vy = JUMP; sound.jump()
+      dino.jumping = true; dino.vy = JUMP
     }
     function press() {
-      if (state === 'over') {
-        if (performance.now() - overAt > 500) { reset(); state = 'running'; jump() }
+      if (state === 'paused') {
+        state = 'running'
+        setGamePhase('running')
         return
       }
-      if (state === 'idle') { reset(); state = 'running'; jump(); return }
+      if (state === 'over') {
+        if (performance.now() - overAt > 400) {
+          reset()
+          state = 'running'
+          setGamePhase('running')
+          setHasSavedRun(false)
+          setSaveError('')
+          jump()
+        }
+        return
+      }
+      if (state === 'idle') {
+        reset()
+        state = 'running'
+        setGamePhase('running')
+        setHasSavedRun(false)
+        setSaveError('')
+        jump()
+        return
+      }
       jump()
     }
     function releaseJump() { if (dino.jumping && dino.vy > 350) dino.vy = 350 }
@@ -374,7 +423,7 @@ const DinoGame = ({ is404 = false }) => {
       score = Math.floor(distance * 0.025)
 
       const hundred = Math.floor(score / 100)
-      if (hundred > lastHundred) { lastHundred = hundred; flash = 1; sound.point() }
+      if (hundred > lastHundred) { lastHundred = hundred; flash = 1 }
       if (flash > 0) flash -= dt
 
       if (dino.jumping) {
@@ -407,11 +456,17 @@ const DinoGame = ({ is404 = false }) => {
     }
 
     function gameOver() {
-      state = 'over'; overAt = performance.now(); sound.die()
+      state = 'over'
+      overAt = performance.now()
+      keys.down = false
       if (score > hi) {
         hi = score
-        try { localStorage.setItem('dinoHi', String(hi)) } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEYS.BEST_SCORE, String(hi)) } catch { }
       }
+      setLastRunScore(score)
+      setHasSavedRun(false)
+      setSaveError('')
+      setGamePhase('over')
     }
 
     /* ---------- draw ---------- */
@@ -419,15 +474,13 @@ const DinoGame = ({ is404 = false }) => {
     function draw() {
       ctx.clearRect(0, 0, W, H)
 
-      // ── 1. SKY GRADIENT ───────────────────────────────────
       const sky = ctx.createLinearGradient(0, 0, 0, GROUND)
-      sky.addColorStop(0, '#BEE3F8')    // Sky blue
-      sky.addColorStop(0.7, '#EBF8FF')  // Soft light horizon
-      sky.addColorStop(1, '#FEF9C3')    // Warm desert glow
+      sky.addColorStop(0, '#BEE3F8')
+      sky.addColorStop(0.7, '#EBF8FF')
+      sky.addColorStop(1, '#FEF9C3')
       ctx.fillStyle = sky
       ctx.fillRect(0, 0, W, GROUND)
 
-      // ── 2. GOLDEN DESERT SUN ──────────────────────────────
       ctx.save()
       const sunX = 490, sunY = 32
       const sunGlow = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 22)
@@ -444,7 +497,6 @@ const DinoGame = ({ is404 = false }) => {
       ctx.fill()
       ctx.restore()
 
-      // ── 3. DISTANT DUNES ──────────────────────────────────
       ctx.save()
       ctx.fillStyle = 'rgba(253, 186, 116, 0.32)'
       ctx.beginPath()
@@ -458,21 +510,17 @@ const DinoGame = ({ is404 = false }) => {
       ctx.fill()
       ctx.restore()
 
-      // ── 4. CLOUDS ─────────────────────────────────────────
       clouds.forEach(drawCloud)
 
-      // ── 5. DESERT GROUND FILL & TEXTURE ───────────────────
       const groundGrad = ctx.createLinearGradient(0, GROUND, 0, H)
-      groundGrad.addColorStop(0, '#E8C59A') // Warm desert sand
-      groundGrad.addColorStop(1, '#D9A774') // Deeper sand tone
+      groundGrad.addColorStop(0, '#E8C59A')
+      groundGrad.addColorStop(1, '#D9A774')
       ctx.fillStyle = groundGrad
       ctx.fillRect(0, GROUND, W, H - GROUND)
 
-      // Ground ridge line
       ctx.fillStyle = '#B47B42'
       ctx.fillRect(0, GROUND, W, 2)
 
-      // Ground pebbles, stones & tiny desert grass
       for (const b of bumps) {
         const seed = Math.round(b.x)
         const color = (seed % 3 === 0) ? '#16A34A' : ((seed % 2 === 0) ? '#8C5320' : '#D97706')
@@ -480,13 +528,11 @@ const DinoGame = ({ is404 = false }) => {
         ctx.fillRect(rx(b.x), b.y, b.w, 1.5)
       }
 
-      // ── 6. OBSTACLES (CACTI & BIRDS) ──────────────────────
       for (const o of obstacles) {
         if (o.bird) drawBird(o)
         else for (let i = 0; i < o.n; i++) drawCactus(o.x + i * (o.cw + 3), o.h, o.t)
       }
 
-      // ── 7. DINO (FULL COLOR) ──────────────────────────────
       const frame = Math.floor(dino.t / 0.1) % 2 === 0
       if (dino.ducking && state === 'running') {
         const duckSprite = frame ? DUCK_RUN_A : DUCK_RUN_B
@@ -502,7 +548,6 @@ const DinoGame = ({ is404 = false }) => {
         drawSprite(sprite, DX, y)
       }
 
-      // ── 8. SCORE DISPLAY ──────────────────────────────────
       ctx.font = 'bold 14px "Clash Grotesk Variable", "Clash Grotesk", sans-serif'
       ctx.textAlign = 'right'
       ctx.textBaseline = 'alphabetic'
@@ -518,13 +563,21 @@ const DinoGame = ({ is404 = false }) => {
         ctx.restore()
       }
 
-      // ── 9. IDLE / GAME OVER BANNERS ───────────────────────
       if (state === 'idle') {
         ctx.save()
         ctx.fillStyle = '#334155'
         ctx.textAlign = 'center'
         ctx.font = 'bold 13px "Clash Grotesk Variable", "Clash Grotesk", sans-serif'
         ctx.fillText('PRESS SPACE OR TAP TO START', W / 2, 64)
+        ctx.restore()
+      }
+
+      if (state === 'paused') {
+        ctx.save()
+        ctx.fillStyle = '#334155'
+        ctx.textAlign = 'center'
+        ctx.font = 'bold 13px "Clash Grotesk Variable", "Clash Grotesk", sans-serif'
+        ctx.fillText('PAUSED — PRESS SPACE OR TAP TO RESUME', W / 2, 64)
         ctx.restore()
       }
 
@@ -545,7 +598,6 @@ const DinoGame = ({ is404 = false }) => {
         ctx.font = 'bold 15px "Clash Grotesk Variable", "Clash Grotesk", sans-serif'
         ctx.fillText('G A M E   O V E R', W / 2, gy + 26)
 
-        // Retry circular button icon
         const cx = W / 2, cy = gy + 48, r = 9
         ctx.strokeStyle = '#5C59E8'
         ctx.lineWidth = 2.5
@@ -575,21 +627,15 @@ const DinoGame = ({ is404 = false }) => {
     function startLoop() { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(frameLoop) } }
     function stopLoop() { cancelAnimationFrame(raf); raf = 0 }
 
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(es => {
-        es[0].isIntersecting ? startLoop() : stopLoop()
-      }, { threshold: .1 }).observe(canvas)
-    }
+    draw()
     startLoop()
 
     /* ---------- input ---------- */
     let touchDuck = false
+    try { canvas.focus({ preventScroll: true }) } catch { }
 
-    // Auto-focus canvas on mount so Space key works immediately
-    try { canvas.focus({ preventScroll: true }) } catch (err) {}
-
-    const isJumpKey = e => e.code === 'Space' || e.key === ' ' || e.keyCode === 32 || e.code === 'ArrowUp' || e.keyCode === 38
-    const isDuckKey = e => e.code === 'ArrowDown' || e.keyCode === 40
+    const isJumpKey = e => e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar' || e.keyCode === 32 || e.code === 'ArrowUp' || e.key === 'ArrowUp' || e.keyCode === 38
+    const isDuckKey = e => e.code === 'ArrowDown' || e.key === 'ArrowDown' || e.keyCode === 40
 
     const onKeyDown = e => {
       const tag = document.activeElement?.tagName
@@ -597,9 +643,11 @@ const DinoGame = ({ is404 = false }) => {
 
       if (isJumpKey(e)) {
         e.preventDefault()
+        e.stopPropagation()
         if (!e.repeat) press()
       } else if (isDuckKey(e)) {
         e.preventDefault()
+        e.stopPropagation()
         keys.down = true
       }
     }
@@ -610,102 +658,339 @@ const DinoGame = ({ is404 = false }) => {
 
       if (isJumpKey(e)) {
         e.preventDefault()
+        e.stopPropagation()
         releaseJump()
       } else if (isDuckKey(e)) {
         e.preventDefault()
+        e.stopPropagation()
         keys.down = false
       }
     }
 
-    window.addEventListener('keydown', onKeyDown, { passive: false })
-    window.addEventListener('keyup', onKeyUp, { passive: false })
+    window.addEventListener('keydown', onKeyDown, { capture: true, passive: false })
+    window.addEventListener('keyup', onKeyUp, { capture: true, passive: false })
 
-    canvas.addEventListener('pointerdown', e => {
+    const onPointerDown = e => {
       canvas.focus({ preventScroll: true })
       const r = canvas.getBoundingClientRect()
       if (state === 'running' && (e.clientY - r.top) / r.height > .7) {
         keys.down = true; touchDuck = true
       } else press()
-    })
+    }
     const endPointer = () => {
       if (touchDuck) { keys.down = false; touchDuck = false } else releaseJump()
     }
+    canvas.addEventListener('pointerdown', onPointerDown)
     canvas.addEventListener('pointerup', endPointer)
     canvas.addEventListener('pointercancel', endPointer)
 
     return () => {
       stopLoop()
-      window.removeEventListener('keydown', onKeyDown)
-      window.removeEventListener('keyup', onKeyUp)
-      gameRef.current = null
+      window.removeEventListener('keydown', onKeyDown, { capture: true })
+      window.removeEventListener('keyup', onKeyUp, { capture: true })
+      canvas.removeEventListener('pointerdown', onPointerDown)
+      canvas.removeEventListener('pointerup', endPointer)
+      canvas.removeEventListener('pointercancel', endPointer)
+      gameControlRef.current = null
     }
   }, [])
 
-  const handleSoundToggle = (e) => {
-    if (gameRef.current) {
-      const isMuted = gameRef.current.toggleMute()
-      e.currentTarget.textContent = isMuted ? 'Sound: off' : 'Sound: on'
+  // Auto-focus name box after game over if score >= MIN_SCORE_TO_SAVE
+  useEffect(() => {
+    if (gamePhase === 'over' && lastRunScore >= MIN_SCORE_TO_SAVE) {
+      const t = setTimeout(() => {
+        nameInputRef.current?.focus({ preventScroll: true })
+      }, 150)
+      return () => clearTimeout(t)
+    }
+  }, [gamePhase, lastRunScore])
+
+  // Real-time keystroke validation
+  const trimmedInput = playerName.trim()
+  const nameValidation = trimmedInput
+    ? validateName(playerName, { allowEmptyAsAnonymous: false })
+    : { ok: true, cleaned: LEADERBOARD_CONFIG.ANONYMOUS_LABEL, reason: '', warning: '' }
+
+  const canAttemptSave =
+    gamePhase === 'over' &&
+    lastRunScore >= MIN_SCORE_TO_SAVE &&
+    !hasSavedRun &&
+    nameValidation.ok
+
+  // Live preview rank before saving
+  const previewScore = gamePhase === 'over' ? lastRunScore : (youEntry?.score || 0)
+  const previewRank = getRank(entries, previewScore)
+  const previewTotal = youEntry ? totalPlayers : totalPlayers + 1
+
+  const handleSaveSubmit = (e, forceAnonymous = false) => {
+    if (e) e.preventDefault()
+    if (gamePhase !== 'over' || hasSavedRun) return
+    if (lastRunScore < MIN_SCORE_TO_SAVE) return
+
+    const nameToSave = forceAnonymous ? '' : playerName
+    const res = saveScore(nameToSave, lastRunScore)
+    if (!res.ok) {
+      if (res.reason !== 'cooldown') {
+        setSaveError(res.reason)
+      }
+      return
+    }
+
+    setBoardState({ entries: res.entries, wasReset: false })
+    setHasSavedRun(true)
+    setSaveError('')
+    setSaveResult({
+      entry: res.savedEntry,
+      isNewBest: res.isNewBest,
+      previousBest: res.previousBest,
+      runScore: lastRunScore,
+      total: res.entries.length,
+    })
+    gameControlRef.current?.syncBest(res.savedEntry.score)
+    nameInputRef.current?.blur()
+    canvasRef.current?.focus({ preventScroll: true })
+  }
+
+  const handleShare = async () => {
+    if (!saveResult) return
+    const { entry, runScore } = saveResult
+    const text = `I scored ${runScore.toLocaleString('en-US')} and ranked #${entry.rank} on Harsh's 404 Game!\nExplore Harsh's UI/UX & CRO portfolio at Harrons Digital: https://www.harronsdigital.com`
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedShare(true)
+      setTimeout(() => setCopiedShare(false), 2000)
+    } catch { }
+  }
+
+  // Hidden 3s long-press reset on Leaderboard title
+  const startLongPress = () => {
+    if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current)
+    longPressTimerRef.current = setTimeout(() => {
+      seedIfEmpty(true)
+      try {
+        localStorage.removeItem(STORAGE_KEYS.PLAYER_NAME)
+        localStorage.removeItem(STORAGE_KEYS.BEST_SCORE)
+      } catch { }
+      setBoardState(getBoard())
+      setPlayerName('')
+      setSaveResult(null)
+      setHasSavedRun(false)
+      setFreshBoardNotice(true)
+    }, 3000)
+  }
+
+  const cancelLongPress = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current)
+      longPressTimerRef.current = null
     }
   }
+
+  const displayedEntries = entries.slice(0, TOP_VISIBLE)
+  const isBeforeFirstGame = gamePhase === 'idle' && lastRunScore === 0 && !saveResult
+
+  // Result strip metrics
+  const activeResultEntry = saveResult?.entry || youEntry
+  const resultTotal = saveResult?.total || totalPlayers
+  const resultPercentile = activeResultEntry
+    ? Math.max(1, Math.ceil((activeResultEntry.rank / resultTotal) * 100))
+    : null
+  const nextAbove = activeResultEntry ? getNextPlayerToPass(entries, activeResultEntry.score) : null
+  const ptsToPass = nextAbove && activeResultEntry ? nextAbove.score - activeResultEntry.score + 1 : null
+  const isBottomHalf = activeResultEntry && activeResultEntry.rank > Math.ceil(resultTotal / 2)
 
   return (
     <div className="dino-page">
       <SEOHead
-        title={is404 ? '404 Page Not Found | Harrons Digital' : 'Dino Runner Mini Game | Harrons Digital'}
-        description={
-          is404
-            ? 'Page not found on Harrons Digital. Play a quick Dino Runner round or return to the portfolio.'
-            : 'Interactive Dino Runner mini game built with HTML5 Canvas and WebAudio by Harsh Choudhary.'
-        }
-        path={is404 ? '/404' : '/dino'}
-        noindex={is404}
+        title="404 Page Not Found | Harrons Digital"
+        description="Page not found on Harrons Digital. Play a quick 404 runner round or return to the portfolio."
+        path="/404"
+        noindex={true}
       />
-      {/* Back link */}
-      <Link to="/" className="dino-back-link">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-        Back to portfolio
-      </Link>
 
       <div className="dino-page-inner">
-        {/* Header */}
-        <div className="dino-header">
-          <span className="section-eyebrow">{is404 ? 'Error 404' : 'Mini Game'}</span>
-          <h1 className="dino-title">{is404 ? '404 Page' : 'Dino Runner'}</h1>
-          <p className="dino-subtitle">
-            {is404
-              ? 'Page not found. Play a quick round while you are here, press '
-              : 'A little something I built for fun. Press '}
-            <kbd>Space</kbd> to jump, <kbd>↓</kbd> to duck. On mobile, tap to jump, hold the bottom to duck.
-          </p>
-        </div>
+        <Link to="/" className="dino-back-link">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Back to portfolio
+        </Link>
 
-        {/* Game card */}
-        <div className="dino-card">
-          <canvas
-            ref={canvasRef}
-            id="dino"
-            tabIndex={0}
-            className="dino-canvas"
-            aria-label="Dino runner game. Press space or tap to jump, down arrow to duck."
-          />
-          <div className="dino-card-footer">
-            <span className="dino-hint-text">↑ / Space to jump · ↓ to duck · Tap bottom half to duck on mobile</span>
-            <button className="dino-sound-btn" onClick={handleSoundToggle} type="button">
-              Sound: on
-            </button>
+        <div className="dino-layout">
+          <div className="dino-left-col">
+            <div className="dino-header">
+              <span className="section-eyebrow">Error 404</span>
+              <h1 className="dino-title">404 Page</h1>
+              <p className="dino-subtitle">
+                Page not found. Play a quick round while you are here, press{' '}
+                <kbd>Space</kbd> to jump, <kbd>↓</kbd> to duck. On mobile, tap to jump, hold the bottom to duck.
+              </p>
+            </div>
+
+            <div className="dino-card">
+              <canvas
+                ref={canvasRef}
+                id="dino"
+                tabIndex={0}
+                className="dino-canvas"
+                aria-label="404 runner game. Press space or tap to jump, down arrow to duck."
+              />
+              <div className="dino-card-footer">
+                <span className="dino-hint-text">↑ / Space to jump · ↓ to duck · Tap bottom half to duck on mobile</span>
+              </div>
+            </div>
           </div>
-        </div>
 
-        {/* Fun footer note */}
-        <p className="dino-footer-note">
-          Built with a &lt;canvas&gt; element, raw WebAudio, and zero dependencies, just for the fun of it.
-        </p>
+          <aside
+            className={`dino-leaderboard-card${gamePhase === 'running' ? ' is-playing' : ''}`}
+            aria-label="Leaderboard"
+          >
+            <div className="dino-leaderboard-header">
+              <div
+                onPointerDown={startLongPress}
+                onPointerUp={cancelLongPress}
+                onPointerLeave={cancelLongPress}
+                onPointerCancel={cancelLongPress}
+                title="Leaderboard"
+              >
+                <span className="dino-leaderboard-eyebrow">High Scores</span>
+                <h2 className="dino-leaderboard-title">Leaderboard</h2>
+              </div>
+              <div className="dino-leaderboard-actions">
+                {freshBoardNotice && <span className="dino-fresh-tag">Fresh board.</span>}
+                <span className="dino-leaderboard-badge">Top {TOP_VISIBLE}</span>
+              </div>
+            </div>
+
+            <ol className="dino-leaderboard-list">
+              {displayedEntries.map((entry) => (
+                <li
+                  key={entry.id}
+                  className={`dino-leaderboard-row${entry.isYou ? ' is-you' : ''}${entry.rank === 1 ? ' is-first' : ''}`}
+                >
+                  <div className="dino-leaderboard-left">
+                    <span className="dino-leaderboard-rank">{String(entry.rank).padStart(2, '0')}</span>
+                    <span className="dino-leaderboard-name">{entry.name}</span>
+                    {entry.isYou && <span className="dino-leaderboard-you-tag">You</span>}
+                  </div>
+                  <span className="dino-leaderboard-score">{entry.score.toLocaleString('en-US')}</span>
+                </li>
+              ))}
+            </ol>
+
+            <form className="dino-player-form" onSubmit={(e) => handleSaveSubmit(e, false)}>
+              {gamePhase === 'over' && (
+                <div className="dino-run-summary">
+                  <span className="dino-run-score-pill">
+                    Your score: <strong>{lastRunScore.toLocaleString('en-US')}</strong>
+                  </span>
+                  {!hasSavedRun && (
+                    <span className="dino-live-preview">
+                      {lastRunScore < MIN_SCORE_TO_SAVE
+                        ? `Would rank #${previewRank} (min ${MIN_SCORE_TO_SAVE} to save)`
+                        : `This score would rank #${previewRank}`}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <div className="dino-player-input-row">
+                <div className="dino-input-wrap">
+                  <input
+                    ref={nameInputRef}
+                    type="text"
+                    className={`dino-player-input${trimmedInput && !nameValidation.ok ? ' is-invalid' : ''}${trimmedInput && nameValidation.ok ? ' is-valid' : ''}`}
+                    placeholder={
+                      isBeforeFirstGame
+                        ? 'Play a round to unlock saving.'
+                        : 'Enter your name...'
+                    }
+                    maxLength={LEADERBOARD_CONFIG.NAME_MAX}
+                    disabled={isBeforeFirstGame || gamePhase === 'running'}
+                    value={playerName}
+                    onFocus={() => gameControlRef.current?.pauseIfRunning()}
+                    onKeyDown={(e) => {
+                      e.stopPropagation()
+                      if (e.key === 'Escape') {
+                        setPlayerName('')
+                        setSaveError('')
+                      }
+                    }}
+                    onChange={(e) => {
+                      setPlayerName(e.target.value)
+                      if (saveError) setSaveError('')
+                    }}
+                    aria-label="Your name for leaderboard"
+                  />
+                  {trimmedInput && nameValidation.ok && !nameValidation.warning && (
+                    <span className="dino-input-status is-ok" aria-hidden="true">✓</span>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="dino-player-save-btn"
+                  disabled={!canAttemptSave}
+                >
+                  {hasSavedRun ? 'Saved' : !trimmedInput ? 'Save Anon' : 'Save'}
+                </button>
+              </div>
+
+              {(saveError || (trimmedInput && !nameValidation.ok)) && (
+                <p className="dino-player-error" role="alert">
+                  {saveError || nameValidation.reason}
+                </p>
+              )}
+
+              {!saveError && trimmedInput && nameValidation.ok && nameValidation.warning && (
+                <p className="dino-player-warn">{nameValidation.warning}</p>
+              )}
+
+              {saveResult && activeResultEntry && (
+                <div className="dino-result-strip" aria-live="polite">
+                  <div className="dino-result-top">
+                    <span className="dino-result-main">
+                      <strong>{activeResultEntry.name}</strong> · Rank <strong>#{activeResultEntry.rank}</strong> · Top {resultPercentile}%
+                    </span>
+                    <div className="dino-result-badges">
+                      {activeResultEntry.rank === 1 && (
+                        <span className="dino-crown-badge">You took the crown!</span>
+                      )}
+                      {saveResult.isNewBest && (
+                        <span className="dino-newbest-badge">New best!</span>
+                      )}
+                      <button
+                        type="button"
+                        className="dino-share-btn"
+                        onClick={handleShare}
+                      >
+                        {copiedShare ? 'Copied!' : 'Share'}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="dino-result-sub">
+                    <span>
+                      Score: <strong>{saveResult.runScore.toLocaleString('en-US')}</strong>
+                      {saveResult.isNewBest && saveResult.previousBest > 0 && (
+                        <s className="dino-old-best">{saveResult.previousBest.toLocaleString('en-US')}</s>
+                      )}
+                    </span>
+                    <span>
+                      {ptsToPass && nextAbove
+                        ? `${ptsToPass.toLocaleString('en-US')} pts to pass ${nextAbove.name}`
+                        : isBottomHalf
+                          ? `Warm-up round. Beat ${saveResult.runScore} to climb.`
+                          : 'Leading the board!'}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </form>
+          </aside>
+        </div>
       </div>
     </div>
   )
 }
 
 export default DinoGame
-

@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, useCallback, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 
 const TransitionContext = createContext({ navigateWithTransition: () => {} })
@@ -8,14 +8,45 @@ export const usePageTransition = () => useContext(TransitionContext)
 
 export const TransitionProvider = ({ children }) => {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [phase, setPhase] = useState('idle') // 'idle' | 'entering' | 'exiting'
   const timerRef = useRef(null)
+  const prevPathnameRef = useRef(pathname)
+  const isProgrammaticRef = useRef(false)
+
+  const runRevealSequence = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current)
+    setPhase('entering')
+    timerRef.current = setTimeout(() => {
+      if (window.lenis) {
+        window.lenis.scrollTo(0, { immediate: true })
+      }
+      window.scrollTo(0, 0)
+      setPhase('exiting')
+      timerRef.current = setTimeout(() => {
+        setPhase('idle')
+        isProgrammaticRef.current = false
+      }, 420)
+    }, 560)
+  }, [])
+
+  // Handle browser Back / Forward button between Design System and Home
+  useEffect(() => {
+    const prev = prevPathnameRef.current
+    if (prev !== pathname) {
+      prevPathnameRef.current = pathname
+      if (!isProgrammaticRef.current && (prev === '/design-system' || pathname === '/design-system')) {
+        runRevealSequence()
+      }
+    }
+  }, [pathname, runRevealSequence])
 
   const navigateWithTransition = useCallback(
     (to) => {
       if (phase !== 'idle') return
       if (timerRef.current) clearTimeout(timerRef.current)
 
+      isProgrammaticRef.current = true
       setPhase('entering')
 
       // Wait for the off-white sheet to slide from bottom to top
@@ -26,11 +57,12 @@ export const TransitionProvider = ({ children }) => {
         }
         window.scrollTo(0, 0)
 
-        // Brief settle then fade/slide away to reveal the new page
+        // Brief settle then slide away to reveal the new page
         timerRef.current = setTimeout(() => {
           setPhase('exiting')
           timerRef.current = setTimeout(() => {
             setPhase('idle')
+            isProgrammaticRef.current = false
           }, 420)
         }, 120)
       }, 560)

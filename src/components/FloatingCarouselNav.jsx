@@ -18,11 +18,11 @@ const FloatingCarouselNav = () => {
     testimonialsLength,
   } = useCarousel()
 
-  const isVisible = activeSection !== null
   const isWorks = activeSection === 'works'
 
   const currentIndex = isWorks ? worksIndex : testimonialsIndex
   const totalLength = isWorks ? worksLength : testimonialsLength
+  const isVisible = activeSection !== null && totalLength > 1
 
   const handlePrev = isWorks ? prevWorks : prevTestimonials
   const handleNext = isWorks ? nextWorks : nextTestimonials

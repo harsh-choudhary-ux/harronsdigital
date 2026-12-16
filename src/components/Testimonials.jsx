@@ -8,26 +8,10 @@ const testimonialsData = [
   {
     id: '01',
     number: '01',
-    quote: '"Franklin turned our ideas into a sharp, clean brand. \nFast, easy, and right on point."',
+    quote: '"Harsh turned our ideas into a sharp, clean brand. \nFast, easy, and right on point."',
     name: 'Ethan Moore',
-    role: 'Co-founder,NovaTech',
+    role: 'Co-founder, Briarstorm',
     bgImage: '/images/testimonials-laptop-bg.webp',
-  },
-  {
-    id: '02',
-    number: '02',
-    quote: '"Harron delivered a design so refined and intuitive that our demo conversions spiked by 140%."',
-    name: 'Marcus Vance',
-    role: 'VP of Product, HyperScale',
-    bgImage: '/images/recent-work-wide.webp',
-  },
-  {
-    id: '03',
-    number: '03',
-    quote: '"The attention to micro-interactions and conversion psychology set Harron apart from everyone."',
-    name: 'Elena Rostova',
-    role: 'Founder & CEO, Veloce AI',
-    bgImage: '/images/recent-work-bg.webp',
   },
 ]
 
@@ -100,11 +84,11 @@ const Testimonials = () => {
 
               <div className="slider-card-overlay" />
 
-              {/* Counter: 01 / 03 */}
+              {/* Counter: 01 / 01 */}
               <div className="slider-counter-wrap">
                 <div className="slider-counter-row">
                   <span className="slider-counter-curr">{currentItem.number}</span>
-                  <span className="slider-counter-sep"> / 03</span>
+                  <span className="slider-counter-sep"> / 05</span>
                 </div>
                 <div className="slider-counter-divider" />
               </div>

@@ -3,11 +3,14 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { preloadSiteImages } from '../utils/preloadImages'
 import './Preloader.css'
 
+let hasPreloadedOnce = false
+
 const Preloader = ({ onComplete }) => {
-  const [progress, setProgress] = useState(0)
-  const [isFinished, setIsFinished] = useState(false)
+  const [progress, setProgress] = useState(hasPreloadedOnce ? 100 : 0)
+  const [isFinished, setIsFinished] = useState(hasPreloadedOnce)
 
   useEffect(() => {
+    if (hasPreloadedOnce) return
     const imagesReadyPromise = preloadSiteImages()
     let imagesReady = false
     imagesReadyPromise.then(() => {
@@ -65,6 +68,7 @@ const Preloader = ({ onComplete }) => {
         // Reached 100%: take another break before smoothly revealing the website
         timerId = setTimeout(() => {
           if (!isMounted) return
+          hasPreloadedOnce = true
           setIsFinished(true)
           document.body.style.overflow = ''
           if (window.lenis) {

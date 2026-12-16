@@ -9,7 +9,7 @@ export const CarouselProvider = ({ children }) => {
   const [activeSection, setActiveSection] = useState(null) // 'works' | 'testimonials' | null
 
   const worksLength = 3
-  const testimonialsLength = 3
+  const testimonialsLength = 1
 
   useEffect(() => {
     const handleScroll = () => {

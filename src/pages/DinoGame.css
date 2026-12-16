@@ -3,19 +3,28 @@
   background: var(--bg-light);
   display: flex;
   flex-direction: column;
-  padding: 0 40px 80px;
+  padding: 112px 40px 24px;
+}
+
+@media (min-width: 961px) {
+  .dino-page {
+    height: 100vh;
+    overflow: hidden;
+  }
 }
 
 /* ── Back link ── */
 .dino-back-link {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: 8px;
-  margin: 32px 0 0;
+  margin: 0 0 18px;
   font-size: 14px;
   font-weight: 500;
   color: var(--text-muted);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   transition: color var(--transition);
   width: fit-content;
 }
@@ -31,36 +40,36 @@
 
 /* ── Inner layout ── */
 .dino-page-inner {
-  max-width: 760px;
+  max-width: 1200px;
   margin: 0 auto;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 60px;
+  padding-top: 8px;
 }
 
 /* ── Header ── */
 .dino-header {
-  text-align: center;
-  margin-bottom: 48px;
+  text-align: left;
+  margin-bottom: 20px;
 }
 
 .dino-title {
-  font-size: clamp(40px, 6vw, 72px);
+  font-size: clamp(36px, 5vw, 56px);
   font-weight: 600;
   color: var(--text-primary);
   letter-spacing: -0.03em;
   line-height: 1.08;
-  margin: 12px 0 20px;
+  margin: 8px 0 12px;
 }
 
 .dino-subtitle {
   font-size: 16px;
   color: var(--text-secondary);
   line-height: 1.6;
-  max-width: 480px;
-  margin: 0 auto;
+  max-width: 540px;
+  margin: 0;
 }
 
 .dino-subtitle kbd {
@@ -74,6 +83,21 @@
   color: var(--text-primary);
   line-height: 1.6;
   user-select: none;
+}
+
+/* ── Split layout: Game left, Leaderboard right ── */
+.dino-layout {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.dino-left-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 /* ── Game card ── */
@@ -117,41 +141,365 @@
   line-height: 1;
 }
 
-.dino-sound-btn {
-  font-size: 12px;
+/* ── Leaderboard (no outer box, compact single-screen fit) ── */
+.dino-leaderboard-card {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  transition: opacity var(--transition);
+}
+
+.dino-leaderboard-card.is-playing {
+  opacity: 0.72;
+}
+
+.dino-leaderboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.dino-leaderboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dino-fresh-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: #15803D;
+  background: rgba(34, 197, 94, 0.14);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.dino-leaderboard-badge {
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-secondary);
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 5px 12px;
-  cursor: pointer;
-  transition: all var(--transition);
+  border-radius: 999px;
+  padding: 3px 9px;
   white-space: nowrap;
+}
+
+.dino-leaderboard-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 1px;
+}
+
+.dino-leaderboard-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin: 0;
+  user-select: none;
+}
+
+.dino-leaderboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dino-leaderboard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.dino-leaderboard-row.is-you {
+  background: rgba(255, 199, 0, 0.22);
+  border-color: #D97706;
+  animation: dino-you-pulse 0.7s ease-out;
+}
+
+@keyframes dino-you-pulse {
+  0% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(255, 199, 0, 0.55); }
+  100% { transform: scale(1); box-shadow: 0 0 0 8px rgba(255, 199, 0, 0); }
+}
+
+.dino-leaderboard-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dino-leaderboard-rank {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  width: 22px;
   flex-shrink: 0;
 }
-.dino-sound-btn:hover {
-  background: var(--bg-card-hover);
+
+.dino-leaderboard-row.is-first .dino-leaderboard-rank {
+  color: #B45309;
+}
+
+.dino-leaderboard-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.dino-leaderboard-you-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #1A1A1A;
+  background: #FFC700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.dino-leaderboard-score {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+/* ── Player name & rank box ── */
+.dino-player-form {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dino-run-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.dino-run-score-pill strong {
   color: var(--text-primary);
 }
 
-/* ── Footer note ── */
-.dino-footer-note {
-  margin-top: 32px;
-  font-size: 13px;
+.dino-live-preview {
+  font-size: 11px;
   color: var(--text-muted);
-  text-align: center;
-  line-height: 1.6;
+}
+
+.dino-player-input-row {
+  display: flex;
+  gap: 6px;
+}
+
+.dino-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.dino-player-input {
+  width: 100%;
+  padding: 7px 28px 7px 10px;
+  font-size: 13px;
+  font-family: var(--font);
+  color: var(--text-primary);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.dino-player-input:focus {
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 2px rgba(26, 26, 26, 0.12);
+}
+
+.dino-player-input:disabled {
+  background: var(--bg-card);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.dino-player-input.is-invalid {
+  border-color: #E11D48;
+}
+
+.dino-player-input.is-valid {
+  border-color: #16A34A;
+}
+
+.dino-input-status.is-ok {
+  position: absolute;
+  right: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #16A34A;
+  pointer-events: none;
+}
+
+.dino-player-save-btn {
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font);
+  color: var(--white);
+  background: var(--text-primary);
+  border: 1px solid var(--text-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity var(--transition);
+}
+
+.dino-player-save-btn:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.dino-player-save-btn:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.dino-player-save-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dino-player-error {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: #BE123C;
+}
+
+.dino-player-warn {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: #B45309;
+}
+
+.dino-result-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #FEF3C7;
+  border: 1px solid #F59E0B;
+  font-size: 12px;
+  color: #1A1A1A;
+  font-variant-numeric: tabular-nums;
+}
+
+.dino-result-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dino-result-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dino-crown-badge,
+.dino-newbest-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #1A1A1A;
+  color: #FFC700;
+}
+
+.dino-share-btn {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #1A1A1A;
+  background: #FFFFFF;
+  color: #1A1A1A;
+  cursor: pointer;
+}
+
+.dino-share-btn:hover {
+  background: #1A1A1A;
+  color: #FFFFFF;
+}
+
+.dino-result-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #3F3F46;
+  flex-wrap: wrap;
+}
+
+.dino-old-best {
+  margin-left: 5px;
+  color: #71717A;
 }
 
 /* ── Responsive ── */
+@media (max-width: 960px) {
+  .dino-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 768px) {
   .dino-page {
-    padding: 0 20px 60px;
+    padding: 100px 20px 40px;
   }
 
   .dino-page-inner {
-    padding-top: 40px;
+    padding-top: 16px;
   }
 
   .dino-card-footer {
