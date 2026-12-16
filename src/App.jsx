@@ -27,6 +27,20 @@ function AppInner() {
 
   useEffect(() => {
     prevPathnameRef.current = pathname
+    if (typeof window !== 'undefined') {
+      window.dataLayer = window.dataLayer || []
+      window.dataLayer.push({
+        event: 'pageview',
+        page_path: pathname + window.location.search,
+        page_location: window.location.href,
+      })
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'page_view', {
+          page_path: pathname + window.location.search,
+          page_location: window.location.href,
+        })
+      }
+    }
   }, [pathname])
 
   const isSpecialPage = !KNOWN_ROUTES.includes(pathname) || pathname === '/404' || pathname === '/design-system'

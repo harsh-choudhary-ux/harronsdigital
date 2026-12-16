@@ -22,7 +22,7 @@ const HOME_SCHEMA = {
       '@id': 'https://www.harronsdigital.com/#organization',
       name: 'Harrons Digital',
       url: 'https://www.harronsdigital.com/',
-      logo: 'https://www.harronsdigital.com/favicon.svg',
+      logo: 'https://www.harronsdigital.com/favicon-192.png',
       sameAs: [
         'https://www.linkedin.com/in/harsh-choudhary-ux/',
         'https://www.instagram.com/harsh.notasap',
