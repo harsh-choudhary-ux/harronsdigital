@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import ScrollReveal from './ScrollReveal'
+import ImageWithSkeleton from './ImageWithSkeleton'
 import './CROShowcase.css'
 
 const CROShowcase = () => {
@@ -123,20 +124,22 @@ const CROShowcase = () => {
                 {/* Before Image */}
                 <div className="cro-img-wrap">
                   <span className="cro-phase-label">BEFORE CRO</span>
-                  <img
+                  <ImageWithSkeleton
                     src="/images/Image ( before ).png"
                     alt="Before CRO"
                     className="cro-plain-img"
+                    wrapperStyle={{ borderRadius: '20px', height: 'auto' }}
                   />
                 </div>
 
                 {/* After Image */}
                 <div className="cro-img-wrap cro-img-wrap--after">
                   <span className="cro-phase-label">AFTER CRO</span>
-                  <img
+                  <ImageWithSkeleton
                     src="/images/Image ( after ).png"
                     alt="After CRO"
                     className="cro-plain-img"
+                    wrapperStyle={{ borderRadius: '20px', height: 'auto' }}
                   />
                 </div>
               </div>

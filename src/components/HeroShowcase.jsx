@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import ScrollReveal from './ScrollReveal'
+import ImageWithSkeleton from './ImageWithSkeleton'
 import './HeroShowcase.css'
 
 const cardsData = [
@@ -151,14 +152,14 @@ const HeroShowcase = ({ embedded = false }) => {
             }}
           >
             {card.image && (
-              <img
+              <ImageWithSkeleton
                 src={card.image}
                 alt={card.alt || `Showcase ${idx + 1}`}
                 className="showcase-card-img"
                 width="498"
                 height="337"
-                loading={idx < 4 ? 'eager' : 'lazy'}
-                decoding="async"
+                loading="eager"
+                decoding="sync"
               />
             )}
           </div>

@@ -1,4 +1,5 @@
 import BlurText from './BlurText'
+import ImageWithSkeleton from './ImageWithSkeleton'
 
 export const ROLES = ['UI UX Designer', 'CRO Designer', 'Product Designer']
 export const LONGEST_ROLE = ROLES.reduce((a, b) => (a.length > b.length ? a : b), '')
@@ -16,16 +17,19 @@ const HeroContent = ({
   style = {},
   pillRef = null,
 }) => {
+  const HeadlineTag = isGhost ? 'p' : 'h1'
+
   return (
     <div
       className={`hero-content-inner ${isGhost ? 'hero-content-ghost' : 'hero-content-normal'}`}
       style={style}
+      aria-hidden={isGhost ? true : undefined}
     >
       <div className="hero-live-time">
         IST ( {liveTime || '11:47:00 PM'} )
       </div>
 
-      <h1 className="hero-headline">
+      <HeadlineTag className="hero-headline">
         <span className="hero-headline-line">
           I'm Harsh Choudhary{' '}
           <span
@@ -35,7 +39,7 @@ const HeroContent = ({
             style={isMobile ? undefined : { visibility: 'hidden' }}
           >
             {isMobile && (
-              <img src="/images/Frame 1410104002.png" alt="HRMS Showcase" className="hero-pill-img" />
+              <ImageWithSkeleton src="/images/Frame 1410104002.png" alt="HRMS Showcase" className="hero-pill-img" />
             )}
           </span>{' '}
           a{' '}
@@ -57,7 +61,7 @@ const HeroContent = ({
         <span className="hero-headline-line">
           <span className="muted">I design</span>{' '}
           <span className="hero-pill">
-            <img src="/images/hero-pill-2.webp" alt="Designer" />
+            <ImageWithSkeleton src="/images/hero-pill-2.webp" alt="Designer" />
           </span>{' '}
           Outstanding Digital Products
         </span>
@@ -65,11 +69,11 @@ const HeroContent = ({
         <span className="hero-headline-line">
           <span className="muted">Based in</span>{' '}
           <span className="hero-pill">
-            <img src="/images/hero-pill-3.webp" alt="India" />
+            <ImageWithSkeleton src="/images/hero-pill-3.webp" alt="India" />
           </span>{' '}
           India
         </span>
-      </h1>
+      </HeadlineTag>
 
       <p className="hero-subtitle">
         UI/UX Designer and CRO Specialist helping DTC e-commerce brands and product teams turn user friction into measurable growth.

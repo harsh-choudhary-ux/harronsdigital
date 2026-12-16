@@ -3,13 +3,16 @@ import Navbar from './components/Navbar'
 import UserCursor from './components/UserCursor'
 import SmoothScroll from './components/SmoothScroll'
 import Preloader from './components/Preloader'
+import { TransitionProvider } from './context/TransitionContext'
 import Home from './pages/Home'
 import DinoGame from './pages/DinoGame'
 import DesignSystem from './pages/DesignSystem'
 
+const KNOWN_ROUTES = ['/', '/works', '/services', '/about', '/blog', '/contact', '/dino', '/design-system']
+
 function AppInner() {
   const { pathname } = useLocation()
-  const isSpecialPage = pathname === '/dino'
+  const isSpecialPage = !KNOWN_ROUTES.includes(pathname) || pathname === '/dino' || pathname === '/design-system'
 
   return (
     <SmoothScroll>
@@ -25,6 +28,7 @@ function AppInner() {
         <Route path="/contact" element={<Home />} />
         <Route path="/dino" element={<DinoGame />} />
         <Route path="/design-system" element={<DesignSystem />} />
+        <Route path="*" element={<DinoGame is404 />} />
       </Routes>
     </SmoothScroll>
   )
@@ -33,7 +37,9 @@ function AppInner() {
 function App() {
   return (
     <Router>
-      <AppInner />
+      <TransitionProvider>
+        <AppInner />
+      </TransitionProvider>
     </Router>
   )
 }

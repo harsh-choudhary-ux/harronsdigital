@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import SEOHead from '../components/SEOHead'
 import './DinoGame.css'
 
-const DinoGame = () => {
+const DinoGame = ({ is404 = false }) => {
   const canvasRef = useRef(null)
   const gameRef = useRef(null)
 
@@ -649,6 +650,16 @@ const DinoGame = () => {
 
   return (
     <div className="dino-page">
+      <SEOHead
+        title={is404 ? '404 Page Not Found | Harrons Digital' : 'Dino Runner Mini Game | Harrons Digital'}
+        description={
+          is404
+            ? 'Page not found on Harrons Digital. Play a quick Dino Runner round or return to the portfolio.'
+            : 'Interactive Dino Runner mini game built with HTML5 Canvas and WebAudio by Harsh Choudhary.'
+        }
+        path={is404 ? '/404' : '/dino'}
+        noindex={is404}
+      />
       {/* Back link */}
       <Link to="/" className="dino-back-link">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -660,11 +671,13 @@ const DinoGame = () => {
       <div className="dino-page-inner">
         {/* Header */}
         <div className="dino-header">
-          <span className="section-eyebrow">Mini Game</span>
-          <h1 className="dino-title">Dino Runner</h1>
+          <span className="section-eyebrow">{is404 ? 'Error 404' : 'Mini Game'}</span>
+          <h1 className="dino-title">{is404 ? '404 Page' : 'Dino Runner'}</h1>
           <p className="dino-subtitle">
-            A little something I built for fun. Press <kbd>Space</kbd> to jump,{' '}
-            <kbd>↓</kbd> to duck. On mobile, tap to jump, hold the bottom to duck.
+            {is404
+              ? 'Page not found. Play a quick round while you are here, press '
+              : 'A little something I built for fun. Press '}
+            <kbd>Space</kbd> to jump, <kbd>↓</kbd> to duck. On mobile, tap to jump, hold the bottom to duck.
           </p>
         </div>
 

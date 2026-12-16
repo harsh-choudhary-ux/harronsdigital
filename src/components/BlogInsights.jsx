@@ -1,4 +1,5 @@
 import ScrollReveal from './ScrollReveal'
+import ImageWithSkeleton from './ImageWithSkeleton'
 import './BlogInsights.css'
 
 const blogPosts = [
@@ -73,7 +74,7 @@ const BlogInsights = () => {
             <ScrollReveal key={post.id} delay={i * 0.07}>
               <a href={post.href} className="blog-card">
                 <div className="blog-card-image-wrap">
-                  <img
+                  <ImageWithSkeleton
                     src={post.image}
                     alt={post.title}
                     className="blog-card-image"

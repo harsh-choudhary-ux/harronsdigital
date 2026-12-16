@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { preloadSiteImages } from '../utils/preloadImages'
 import './Preloader.css'
 
 const Preloader = ({ onComplete }) => {
@@ -7,6 +8,12 @@ const Preloader = ({ onComplete }) => {
   const [isFinished, setIsFinished] = useState(false)
 
   useEffect(() => {
+    const imagesReadyPromise = preloadSiteImages()
+    let imagesReady = false
+    imagesReadyPromise.then(() => {
+      imagesReady = true
+    })
+
     // Disable scrolling during preloader
     document.body.style.overflow = 'hidden'
     if (window.lenis) {
@@ -26,6 +33,15 @@ const Preloader = ({ onComplete }) => {
       if (!isMounted) return
 
       if (current < 100) {
+        if (current === 99 && !imagesReady) {
+          imagesReadyPromise.then(() => {
+            if (!isMounted) return
+            imagesReady = true
+            timerId = setTimeout(step, 80)
+          })
+          return
+        }
+
         current += 1
         setProgress(current)
 

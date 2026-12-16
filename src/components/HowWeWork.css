@@ -65,13 +65,14 @@
 /* ===== 3D SHAPE — Sticky overlay, parked at section bottom ===== */
 .how-we-work-3d-wrap {
   position: fixed;
-  bottom: -250px;
+  bottom: 40px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 290px, 0);
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  will-change: transform;
   z-index: 10;
   will-change: transform, bottom;
   transition: bottom 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);

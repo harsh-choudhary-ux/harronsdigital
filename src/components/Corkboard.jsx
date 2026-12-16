@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ScrollReveal from './ScrollReveal'
+import ImageWithSkeleton from './ImageWithSkeleton'
 import './Corkboard.css'
 
 const Corkboard = () => {
@@ -27,10 +28,11 @@ const Corkboard = () => {
                 if (!hasScrolled) setHasScrolled(true)
               }}
             >
-              <img
+              <ImageWithSkeleton
                 src="/images/corkboard.webp"
                 alt="Conspiracy Board - UX detective investigation with pinned newspapers and connected threads"
                 className="corkboard-img"
+                wrapperStyle={{ width: 'auto', height: 'auto', maxWidth: '100%' }}
                 loading="eager"
                 decoding="async"
                 width="2400"

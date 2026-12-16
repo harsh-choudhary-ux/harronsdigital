@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import ScrollReveal from './ScrollReveal'
+import ImageWithSkeleton from './ImageWithSkeleton'
 import { useCarousel } from '../context/CarouselContext'
 import './Testimonials.css'
 
@@ -53,10 +54,11 @@ const Testimonials = () => {
             {/* Left Metrics Card */}
             <div className="testimonials-metrics-card">
               {/* Smoky ink texture background */}
-              <img
+              <ImageWithSkeleton
                 src="/images/testimonials-stats-bg.webp"
                 alt=""
                 className="metrics-card-bg"
+                wrapperStyle={{ position: 'absolute', inset: 0, zIndex: 1 }}
               />
               <div className="metrics-card-overlay" />
               <div className="metrics-card-noise" />

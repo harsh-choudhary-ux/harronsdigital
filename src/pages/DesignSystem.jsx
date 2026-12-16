@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import ImageWithSkeleton from '../components/ImageWithSkeleton'
+import SEOHead from '../components/SEOHead'
 import {
   AlertOctagon,
   AlertTriangle,
@@ -327,6 +329,34 @@ const DesignSystem = () => {
 
   return (
     <div className="ds-page">
+      <SEOHead
+        title="HRMS Design System Case Study | Harrons Digital"
+        description="How we built a unified 6-tier Figma design system & Banking API payroll experience for 500+ enterprise users, delivering 3x faster product development."
+        path="/design-system"
+        image="https://www.harronsdigital.com/images/Dashboard.png"
+        type="article"
+        schema={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Article',
+              headline: 'HRMS Design System Case Study',
+              description: 'Unified 6-tier Figma design system and Banking API payroll platform for 500+ enterprise users.',
+              image: 'https://www.harronsdigital.com/images/Dashboard.png',
+              author: { '@type': 'Person', name: 'Harsh Choudhary' },
+              publisher: { '@type': 'Organization', name: 'Harrons Digital' },
+              mainEntityOfPage: 'https://www.harronsdigital.com/design-system',
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.harronsdigital.com/' },
+                { '@type': 'ListItem', position: 2, name: 'HRMS Design System', item: 'https://www.harronsdigital.com/design-system' },
+              ],
+            },
+          ],
+        }}
+      />
       <div className="ds-container">
         {/* ── Breadcrumb ── */}
         <div className="ds-back-bar">
@@ -432,10 +462,11 @@ const DesignSystem = () => {
               }
               aria-label="Open full-screen Admin Dashboard image"
             >
-              <img
+              <ImageWithSkeleton
                 src="/images/Dashboard.png"
                 alt="Intellostack HRMS Admin Dashboard"
                 className="ds-dashboard-thumb-img"
+                wrapperStyle={{ height: 'auto' }}
               />
             </button>
             <button
@@ -512,10 +543,11 @@ const DesignSystem = () => {
               }
               style={{ cursor: 'zoom-in' }}
             >
-              <img
+              <ImageWithSkeleton
                 src="/images/Frame 2085662886 (1).png"
                 alt="HRMS SaaS Dashboard Visual"
                 className="ds-visual-1416-img"
+                wrapperStyle={{ width: 'auto', height: 'auto' }}
               />
             </div>
             <div className={`ds-scroll-hint ${hasFeatureScrolled ? 'is-hidden' : ''}`} aria-hidden="true">
@@ -547,11 +579,12 @@ const DesignSystem = () => {
               </div>
 
               <div className="ds-audit-preview-box">
-                <img
+                <ImageWithSkeleton
                   key={auditProblems[activeAudit].image}
                   src={auditProblems[activeAudit].image}
                   alt={auditProblems[activeAudit].title}
                   className="ds-audit-preview-img"
+                  wrapperStyle={{ height: 'auto' }}
                   style={{ cursor: 'zoom-in' }}
                   onClick={() =>
                     setLightboxImage({
@@ -1246,7 +1279,7 @@ const DesignSystem = () => {
                   })
                 }
               >
-                <img
+                <ImageWithSkeleton
                   src="/images/v1.png"
                   alt="HRMS Landing Page V1, Dark Aurora Gradient"
                   className="ds-landing-preview-img"
@@ -1281,7 +1314,7 @@ const DesignSystem = () => {
                   })
                 }
               >
-                <img
+                <ImageWithSkeleton
                   src="/images/v2.png"
                   alt="HRMS Landing Page V2, Abstract Geometric Line Art"
                   className="ds-landing-preview-img"
@@ -1325,10 +1358,11 @@ const DesignSystem = () => {
                 }
                 style={{ cursor: 'zoom-in' }}
               >
-                <img
+                <ImageWithSkeleton
                   src="/images/Mockup 12.png"
                   alt="Connected Payroll App & Banking API Mockup"
                   className="ds-visual-1416-img"
+                  wrapperStyle={{ height: 'auto' }}
                 />
               </div>
             </div>

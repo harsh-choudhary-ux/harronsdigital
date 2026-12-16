@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import ScrollReveal from './ScrollReveal'
+import ImageWithSkeleton from './ImageWithSkeleton'
+import { usePageTransition } from '../context/TransitionContext'
 import './ServicesSection.css'
 
 const servicesData = [
@@ -39,6 +41,8 @@ const servicesData = [
 ]
 
 const ServicesSection = () => {
+  const { navigateWithTransition } = usePageTransition()
+
   return (
     <section className="services-section" id="works">
       <div className="services-container">
@@ -60,8 +64,10 @@ const ServicesSection = () => {
                 <div className="service-row service-row-featured">
                   <Link
                     to={service.caseStudyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      navigateWithTransition(service.caseStudyUrl)
+                    }}
                     className="service-showcase-card"
                   >
                     <div className="service-showcase-top">
@@ -73,10 +79,13 @@ const ServicesSection = () => {
 
                     <div className="service-showcase-stage" data-cursor-text="View Case Study">
                       <div className="service-showcase-screen-wrap">
-                        <img
+                        <ImageWithSkeleton
                           src="/images/Dashboard.png"
                           alt={service.label}
                           className="service-showcase-screen"
+                          wrapperStyle={{ height: 'auto' }}
+                          loading="eager"
+                          decoding="sync"
                         />
                         <div className="service-showcase-fade" aria-hidden="true" />
                       </div>
@@ -105,10 +114,11 @@ const ServicesSection = () => {
                     {/* Center: mockup image */}
                     <div className="service-image-col">
                       <div className="service-image-wrap">
-                        <img
+                        <ImageWithSkeleton
                           src={service.image}
                           alt={service.label}
                           className="service-image"
+                          wrapperStyle={{ height: 'auto', borderRadius: '16px' }}
                         />
                         {/* Tags below image */}
                         <div className="service-tags">

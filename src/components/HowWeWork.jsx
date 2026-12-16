@@ -62,7 +62,8 @@ const HowWeWork = () => {
         if (sectionTop > vh && lastWrapState !== 'parked') {
           lastWrapState = 'parked'
           wrap.style.position = 'fixed'
-          wrap.style.bottom = '-250px'
+          wrap.style.bottom = '40px'
+          wrap.style.transform = 'translate3d(-50%, 290px, 0)'
         }
         ticking = false
         return
@@ -117,13 +118,16 @@ const HowWeWork = () => {
         lastWrapState = wrapState
         if (wrapState === 'parked-bottom') {
           wrap.style.position = 'fixed'
-          wrap.style.bottom = '-250px'
+          wrap.style.bottom = '40px'
+          wrap.style.transform = 'translate3d(-50%, 290px, 0)'
         } else if (wrapState === 'active') {
           wrap.style.position = 'fixed'
           wrap.style.bottom = '40px'
+          wrap.style.transform = 'translate3d(-50%, 0, 0)'
         } else {
           wrap.style.position = 'absolute'
           wrap.style.bottom = '40px'
+          wrap.style.transform = 'translate3d(-50%, 0, 0)'
         }
       }
 

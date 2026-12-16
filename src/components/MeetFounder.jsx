@@ -1,4 +1,5 @@
 import ScrollReveal from './ScrollReveal'
+import ImageWithSkeleton from './ImageWithSkeleton'
 import { LINKEDIN_URL, INSTAGRAM_URL, GMAIL_MAILTO } from '../constants/contact'
 import './MeetFounder.css'
 
@@ -9,7 +10,7 @@ const MeetFounder = () => {
         <ScrollReveal>
           <div className="founder-card">
             <div className="founder-image-wrapper">
-              <img src="/images/founder.webp" alt="Harsh Choudhary - Founder & Lead Designer" />
+              <ImageWithSkeleton src="/images/founder.webp" alt="Harsh Choudhary - Founder & Lead Designer" />
             </div>
 
             <div className="founder-content">
