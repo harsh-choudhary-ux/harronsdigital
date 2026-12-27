@@ -1,8 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import { usePageTransition } from '../context/TransitionContext'
 import './Navbar.css'
 
 const Navbar = () => {
+  const { pathname } = useLocation()
+  const { navigateWithTransition } = usePageTransition()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [connectOpen, setConnectOpen] = useState(false)
@@ -19,9 +23,21 @@ const Navbar = () => {
   const scrollToSection = (e, id) => {
     e.preventDefault()
     setMobileOpen(false)
+    if (pathname !== '/') {
+      navigateWithTransition('/')
+      return
+    }
     const element = document.getElementById(id)
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
+  const goToCaseStudy = (e) => {
+    e.preventDefault()
+    setMobileOpen(false)
+    if (pathname !== '/design-system') {
+      navigateWithTransition('/design-system')
     }
   }
 
@@ -61,10 +77,7 @@ const Navbar = () => {
           </a>
 
           <div className="navbar-links">
-            <a href="#works" onClick={(e) => scrollToSection(e, 'works')}>Works</a>
-            <a href="#how-we-work" onClick={(e) => scrollToSection(e, 'how-we-work')}>Process</a>
-            <a href="#about" onClick={(e) => scrollToSection(e, 'about')}>About</a>
-            <a href="#faq" onClick={(e) => scrollToSection(e, 'faq')}>FAQ</a>
+            <a href="/design-system" onClick={goToCaseStudy}>Case study</a>
           </div>
 
           <div className="navbar-actions">
@@ -106,10 +119,7 @@ const Navbar = () => {
             exit={{ opacity: 0, y: -20 }}
           >
             <a href="#hero" onClick={(e) => scrollToSection(e, 'hero')}>Home</a>
-            <a href="#works" onClick={(e) => scrollToSection(e, 'works')}>Works</a>
-            <a href="#how-we-work" onClick={(e) => scrollToSection(e, 'how-we-work')}>Process</a>
-            <a href="#about" onClick={(e) => scrollToSection(e, 'about')}>About</a>
-            <a href="#faq" onClick={(e) => scrollToSection(e, 'faq')}>FAQ</a>
+            <a href="/design-system" onClick={goToCaseStudy}>Case study</a>
             <a href="#contact" onClick={(e) => scrollToSection(e, 'contact')}>Contact</a>
             <a
               href="https://drive.google.com/file/d/1XOg9pmgt84IkHXc-TLf3UOQh1ikXBn02/view?usp=sharing"
